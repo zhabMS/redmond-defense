@@ -116,6 +116,7 @@ export class GameView {
     controls.minPolarAngle = 0.15; controls.maxPolarAngle = 1.32;
     controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
     controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+    controls.listenToKeyEvents(window); controls.keyPanSpeed = 14;
     controls.panSpeed = 1.1; controls.zoomSpeed = 1.1; controls.rotateSpeed = 0.7;
     this.camera.position.set(-600, 330, -380); controls.target.set(-600, 0, -682);
 

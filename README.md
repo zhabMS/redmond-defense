@@ -13,7 +13,7 @@ Runs in any modern desktop browser and on iPhone Safari (touch controls, capped 
 
 ## Play
 
-Live: see the link in the repository description (GitHub Pages). Or run it yourself:
+**Live:** https://zhabms.github.io/redmond-defense/ (GitHub Pages, works on desktop and iPhone). Or run it yourself:
 
 ```sh
 npm install

@@ -36,7 +36,7 @@ async function boot() {
   msg.textContent = 'Building Redmond…';
   await new Promise((r) => setTimeout(r, 30));
   world = buildWorld(map);
-  view = new GameView($('game') as HTMLCanvasElement, map);
+  try { view = new GameView($('game') as HTMLCanvasElement, map); } catch (e) { msg.textContent = 'Sorry, this browser cannot run WebGL, which the 3D game needs.'; document.querySelector('#loading .bar')?.remove(); throw e; }
   view.onTap = onTap; view.onHover = onHover;
   setupUi();
   showMenu(true);
@@ -119,7 +119,7 @@ function setupUi() {
   $('btn-resume').onclick = () => { showMenu(false); S.paused = false; syncSpeed(); };
   $('btn-help').onclick = () => $('help').classList.remove('hidden');
   $('btn-help-close').onclick = () => $('help').classList.add('hidden');
-  $('btn-speed').onclick = () => { S.speed = S.speed >= 3 ? 1 : S.speed + 1; syncSpeed(); };
+  $('btn-speed').onclick = () => { S.speed = S.speed >= 4 ? 1 : S.speed * 2; syncSpeed(); };
   $('btn-pause').onclick = togglePause;
   $('btn-sound').onclick = () => { sfx.muted = !sfx.muted; save.muted = sfx.muted; writeSave(save); sfx.unlock(); syncSpeed(); };
   $('btn-wave').onclick = () => { sfx.unlock(); callWave(); };
@@ -203,7 +203,7 @@ function onKey(e: KeyboardEvent) {
   if (k >= '1' && k <= '6') selectShop(TOWER_ORDER[Number(k) - 1]);
   else if (k === ' ') { e.preventDefault(); togglePause(); }
   else if (k === 'n' || k === 'N') callWave();
-  else if (k === 'f' || k === 'F') { S.speed = S.speed >= 3 ? 1 : S.speed + 1; syncSpeed(); }
+  else if (k === 'f' || k === 'F') { S.speed = S.speed >= 4 ? 1 : S.speed * 2; syncSpeed(); }
   else if (k === 'Escape') { clearBuild(); selectTower(null); selectFac(null); S.hydrantArm = false; syncSpeed(); }
   else if ((k === 'u' || k === 'U') && S.selTower) doUpgrade();
 }
