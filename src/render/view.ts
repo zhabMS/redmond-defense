@@ -349,7 +349,7 @@ export class GameView {
   }
 
   // ---------- per-frame ----------
-  private muzzleY = (tid: number) => { const t = this.towers.get(tid); return t ? t.baseY * 1.55 + 1 : 5; };
+  private muzzleY = (tid: number) => { const t = this.towers.get(tid); return t ? t.baseY * 1.9 + 1 : 5; };
 
   render(dt: number, sim: Sim | null, events: SimEvent[], time: number) {
     this.elapsed += dt;
@@ -457,7 +457,7 @@ export class GameView {
       const y = e.air ? 12 + Math.sin(this.elapsed * 3 + e.id) * 0.8 : 0;
       this.tmpV.set(e.x, y, e.z);
       this.qn.setFromAxisAngle(AXIS_Y, e.heading + (e.air ? Math.sin(this.elapsed * 2 + e.id) * 0.1 : 0));
-      const sc = def.size * 1.3;
+      const sc = def.size * 1.6;
       this.m4.compose(this.tmpV, this.qn, SCALE.set(sc, sc, sc));
       mesh.setMatrixAt(i, this.m4);
       const flash = e.flash > 0;
@@ -467,7 +467,7 @@ export class GameView {
       if (e.hp < e.maxHp || e.type === 'boss') {
         const f = Math.max(0, e.hp / e.maxHp);
         const w = (e.type === 'boss' ? 16 : e.type === 'tank' ? 9 : 6.5);
-        const by = y + (e.air ? 8 : ENEMY_HEIGHT[e.type] * def.size * 1.3 + 2.2);
+        const by = y + (e.air ? 8 : ENEMY_HEIGHT[e.type] * def.size * 1.6 + 2.2);
         if (nhp < 300) {
           this.tmpV.set(e.x, by, e.z);
           this.m4.compose(this.tmpV, camQ, SCALE.set(w + 0.6, 1.3, 1));
@@ -560,20 +560,20 @@ function makeBuildMask(sim: Sim): THREE.Mesh {
   const data = new Uint8Array(w * h * 4);
   // mark near-lane cells by stamping discs around lane samples
   const near = new Uint8Array(w * h);
-  const stamp = (x: number, z: number) => {
-    const r = MAX_LANE_DIST / cell, cx = (x - x0) / cell, cz = (z - z0) / cell;
+  const stamp = (x: number, z: number, R = MAX_LANE_DIST, val = 1) => {
+    const r = R / cell, cx = (x - x0) / cell, cz = (z - z0) / cell;
     for (let j = Math.max(0, Math.floor(cz - r)); j <= Math.min(h - 1, Math.ceil(cz + r)); j++)
       for (let i = Math.max(0, Math.floor(cx - r)); i <= Math.min(w - 1, Math.ceil(cx + r)); i++)
-        if ((i + 0.5 - cx) ** 2 + (j + 0.5 - cz) ** 2 <= r * r) near[j * w + i] = 1;
+        if ((i + 0.5 - cx) ** 2 + (j + 0.5 - cz) ** 2 <= r * r) near[j * w + i] = Math.max(near[j * w + i], val);
   };
-  for (const l of lv.lanes) for (const p of [l.path, l.air]) for (let d = 0; d <= p.length; d += cell * 2) { const q = p.at(d); stamp(q.x, q.z); }
+  for (const l of lv.lanes) for (const p of [l.path, l.air]) for (let d = 0; d <= p.length; d += cell * 2) { const q = p.at(d); stamp(q.x, q.z); stamp(q.x, q.z, 42, 2); }
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     if (!near[j * w + i]) continue;
     const x = x0 + (i + 0.5) * cell, z = z0 + (j + 0.5) * cell;
     if (!sim.world.ground.isFree(x, z)) continue;
     if (Math.hypot(x - lv.base.x, z - lv.base.z) < 10) continue;
     const o = (j * w + i) * 4;
-    data[o] = 60; data[o + 1] = 230; data[o + 2] = 190; data[o + 3] = 62;
+    if (near[j * w + i] === 2) { data[o] = 20; data[o + 1] = 230; data[o + 2] = 170; data[o + 3] = 120; } else { data[o] = 90; data[o + 1] = 220; data[o + 2] = 200; data[o + 3] = 50; }
   }
   const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true; tex.colorSpace = THREE.SRGBColorSpace;

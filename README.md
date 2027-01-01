@@ -88,3 +88,10 @@ npm run balance -- 0 1 1 10    # headless balance harness: a scripted player pla
 - `scripts/` OSM fetch/bake, balance harness, e2e, debug helpers.
 
 `?level=2&autoplay=1&speed=3` in the URL starts a level with the scripted player (handy for demos).
+
+## Round 2 notes
+
+- **Phones:** portrait and landscape layouts (`docs/phone-portrait.png`, `docs/phone-portrait-panel.png`, `docs/phone-landscape.png`), 44px tap targets, safe-area insets, add-to-home-screen icon and manifest. The camera frames the base and the last 450 m of every lane, choosing the view angle that fits best on a tall screen.
+- **Landmarks:** real OSM names are labelled on the map (Redmond City Hall, Sammamish River and Trail, Marymoor Park, Downtown Park, Transit Center...). Activating a business shows its real name.
+- **First-time help:** selecting your first tower previews a strong build spot; the build area is brighter close to the lanes; a loss explains what leaked.
+- **Deploying:** `npm run hooks` once (a pre-push hook dispatches the Pages workflow after pushes to main) or `npm run deploy` (push, dispatch, wait, verify `version.txt` on the live site). GitHub's own push trigger did not fire for this repo; the menu footer shows the live build id.

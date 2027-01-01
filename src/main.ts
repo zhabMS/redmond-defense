@@ -179,12 +179,32 @@ function clearBuild() {
   S.shop = null; S.ghost = null; view.setGhost(null); view.setBuildMode(false);
   view.canvas.style.cursor = '';
 }
+/** Best first-tower spot: free ground that covers the most lane length near the base, so newcomers get a strong opening. */
+function suggestSpot(): { x: number; z: number } | null {
+  const sim = S.sim; if (!sim) return null;
+  const b = sim.level.base;
+  const samples: { x: number; z: number }[] = [];
+  for (const l of sim.level.lanes) for (let d = Math.max(0, l.path.length - 260); d <= l.path.length; d += 8) samples.push(l.path.at(d));
+  let best: { x: number; z: number; s: number } | null = null;
+  for (let x = b.x - 200; x <= b.x + 200; x += 8) for (let z = b.z - 200; z <= b.z + 200; z += 8) {
+    if (!sim.canPlace(x, z).ok) continue;
+    let s = 0;
+    for (const p of samples) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 34 * 34) s++;
+    s -= Math.hypot(x - b.x, z - b.z) * 0.01;
+    if (!best || s > best.s) best = { x, z, s };
+  }
+  return best;
+}
 function selectShop(t: TowerType | null) {
   S.selTower = null; S.selFac = null; S.hydrantArm = false;
   S.shop = S.shop === t ? null : t; S.ghost = null;
   view.setGhost(null); view.setBuildMode(!!S.shop); view.setSelection(null);
   view.canvas.style.cursor = S.shop ? 'crosshair' : '';
   if (S.shop) sfx.play('build');
+  if (S.shop && S.tut < 2 && S.sim!.towers.length === 0) {
+    const sp = suggestSpot();
+    if (sp) { S.ghost = sp; S.ghostPending = true; view.setGhost(S.shop, sp.x, sp.z, true, rangeMultAt(sp.x, sp.z)); { const q = view.project(sp.x, 0, sp.z); const r = view.canvas.getBoundingClientRect(); if (q.y < 90 || q.y > r.height - 260 || q.x < 40 || q.x > r.width - 40 || !q.visible) view.flyTo(sp.x, sp.z); } toast('💡 Good spot: it covers both roads near City Hall', ''); }
+  }
   renderShop(); renderPanel(); syncSpeed();
 }
 function selectTower(id: number | null) {
@@ -432,7 +452,7 @@ function renderWave() {
   if (box.dataset.h !== wh) { box.dataset.h = wh; box.innerHTML = wh; }
   btn.disabled = false;
   const idle = sim.enemies.length === 0;
-  btn.textContent = idle ? `▶ Start wave ${sim.wavesStarted + 1}` : `⏩ Call wave ${sim.wavesStarted + 1} early`;
+  btn.textContent = idle ? `▶ Start wave ${sim.wavesStarted + 1}` : `⏩ Next wave now (${sim.wavesStarted + 1})`;
   btn.classList.toggle('ready', idle);
 }
 
@@ -455,7 +475,7 @@ function updateHud() {
   if (S.tut < 2 && sim.towers.length > 0) S.tut = 2;
   if (S.tut === 2 && sim.wavesStarted > 0) S.tut = 3;
   const bn = $('banner');
-  const msgs = ['👇 <b>Pick a tower</b> below, then tap the glowing ground next to a road.', '▶ <b>Tower built!</b> Press <b>Start wave</b> when you are ready.', '', '☕ <b>Tip:</b> tap a floating ☕ or 🏥 icon to activate real Redmond businesses for bonuses.'];
+  const msgs = ['👇 <b>Pick a tower</b> below. A preview shows a strong spot by the roads — tap the glowing ground to build there.', '▶ <b>Tower built!</b> Press <b>Start wave</b> when you are ready.', '', '☕ <b>Tip:</b> tap a floating ☕ or 🏥 icon to activate real Redmond businesses for bonuses.'];
   let m = '';
   if (S.tut === 0) m = msgs[0]; else if (S.tut === 2) m = msgs[1]; else if (S.tut === 3 && sim.towers.length >= 2 && sim.money >= 80 && sim.wavesStarted >= 1) m = msgs[3];
   if (m) { bn.innerHTML = m; bn.classList.remove('hidden'); } else bn.classList.add('hidden');
@@ -531,6 +551,9 @@ function showEnd() {
   $('end-title').textContent = won ? '🎉 Redmond is safe!' : def.endless ? `💥 Survived ${sim.wavesCleared} wave${sim.wavesCleared === 1 ? '' : 's'}` : '💥 The base has fallen';
   $('end-stars').textContent = won ? '★'.repeat(sim.stars) + '☆'.repeat(3 - sim.stars) : '';
   $('end-stats').innerHTML = `<div><b>${def.name}</b></div><div>Waves cleared <b>${sim.wavesCleared}/${sim.totalWaves}</b> · Bots stopped <b>${sim.kills}</b></div><div>Score <b>${sim.score}</b>${isBest ? ' 🏆 new best!' : ` (best ${save.best[def.id]?.score ?? 0})`}</div>`;
+  const lk = Object.entries(sim.leakBy).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0];
+  const hint = won ? '' : lk ? `<div class="hint">Most leaks: ${ENEMIES[lk[0] as keyof typeof ENEMIES].icon} ${ENEMIES[lk[0] as keyof typeof ENEMIES].name}s. ${lk[0] === 'drone' ? 'Drones ignore roads: build Skyhook AA or Pulse Turrets under their dashed flight line.' : lk[0] === 'tank' || lk[0] === 'boss' ? 'Armor shrugs off weak shots: try Railgun or Arc Coil, and upgrade.' : 'Cover every lane, upgrade towers and activate coffee shops beside them.'}</div>` : '<div class="hint">Tip: spend your cash between waves and activate nearby businesses.</div>';
+  $('end-stats').insertAdjacentHTML('beforeend', hint);
   $('btn-next').classList.toggle('hidden', !(won && S.levelIdx + 1 < LEVELS.length));
   $('end').classList.remove('hidden');
 }

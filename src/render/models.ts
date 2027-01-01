@@ -164,6 +164,6 @@ export function towerModel(type: TowerType, color: number): { root: THREE.Group;
       break;
     }
   }
-  root.scale.setScalar(1.55);
+  root.scale.setScalar(1.9);
   return { root, head, barrel };
 }

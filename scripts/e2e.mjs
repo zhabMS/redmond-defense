@@ -47,6 +47,7 @@ async function run() {
       await page.waitForTimeout(700);
       const money0 = await page.evaluate(() => window.__game.sim.money);
       await page.locator('.card').nth(0).click();
+      await page.evaluate((s) => { const v = window.__game.view; v.flight = null; v.snapCamera(s.x - 13, s.z, 170, 0.4); }, spot);
       await page.waitForTimeout(400);
       const px = await page.evaluate((s) => window.__game.view.project(s.x, 0, s.z), spot);
       if (mobile) { await page.touchscreen.tap(px.x, px.y); await page.waitForTimeout(500); await page.screenshot({ path: `shots/e2e-${tag}-2-preview.png` }); await page.touchscreen.tap(px.x, px.y); }

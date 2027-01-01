@@ -171,3 +171,4 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 @keyframes hurt { 0% { box-shadow: inset 0 0 140px 40px rgba(220,38,38,0.65); } 100% { box-shadow: inset 0 0 140px 40px rgba(220,38,38,0); } }
 .stat.low { animation: lowlife 1s infinite; }
 @keyframes lowlife { 50% { background: #fecaca; } }
+#end-stats .hint { margin-top: 8px; font-size: 13.5px; color: var(--ink); background: #fef3c7; border-radius: 10px; padding: 6px 10px; }
