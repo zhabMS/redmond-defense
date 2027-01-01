@@ -79,6 +79,18 @@ async function run() {
       const act = page.locator('#b-act');
       if (await act.count()) { await act.click(); await page.waitForTimeout(400); check(await page.evaluate((id) => window.__game.sim.facilities.find((f) => f.id === id).active, fac.id), `${tag}: facility activates`); }
       await page.screenshot({ path: `shots/e2e-${tag}-6-active.png` });
+      if (!mobile) {
+        // fast-forward a full scripted playthrough of level 1, then verify the win screen and saved progress
+        await page.evaluate(() => { const g = window.__game; g.startedAt = 0; g.start(0); const bot = new g.Bot(g.sim, 1, 5); g.S.bot = null; g.S.speed = 1; g.sim.recordEvents = true; let n = 0; while (!g.sim.over && n++ < 40000) { bot.step(g.SIM_DT); g.sim.update(g.SIM_DT); g.sim.events.length = 0; } g.S.ended = true; g.S.endTimer = 0.05; });
+        check(await waitFor(async () => page.evaluate(() => !document.getElementById('end').classList.contains('hidden')), 20000), `${tag}: end screen appears`);
+        await page.screenshot({ path: `shots/e2e-${tag}-7-win.png` });
+        const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('redmond-defense-v1') || '{}'));
+        check(saved.unlocked === 2 && saved.best?.[1]?.score > 0, `${tag}: win is saved (level 2 unlocked, best score recorded)`);
+        await page.locator('#btn-end-menu').click();
+        await page.waitForTimeout(800);
+        check((await page.locator('#levels .lvl.locked').count()) === 2, `${tag}: menu shows unlocked level 2`);
+        await page.screenshot({ path: `shots/e2e-${tag}-8-menu-after.png` });
+      }
       check(errors.length === 0, `${tag}: no console/page errors` + (errors.length ? ' -> ' + errors.slice(0, 3).join(' | ') : ''));
       await ctx.close();
     }

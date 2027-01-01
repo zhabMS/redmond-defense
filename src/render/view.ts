@@ -384,17 +384,14 @@ export class GameView {
       if (!tv) {
         const m = towerModel(tw.type, TOWERS[tw.type].color);
         m.root.position.set(tw.x, 0, tw.z);
-        m.root.rotation.y = Math.random() * 6.28;
         tv = { root: m.root, head: m.head, barrel: m.barrel, level: 0, recoil: 0, deco: null, baseY: m.head.position.y };
         this.scene.add(m.root); this.towers.set(tw.id, tv);
       }
       if (tv.level !== tw.level) { this.setTowerLevel(tv, tw); }
-      const want = tw.aim; let cur = tv.head.rotation.y - tv.root.rotation.y;
-      // head rotation is stored relative to root; keep root heading fixed
-      let dl = want - tv.root.rotation.y - cur; dl = Math.atan2(Math.sin(dl), Math.cos(dl));
-      tv.head.rotation.y = cur + dl * Math.min(1, dt * 12);
-      if (tw.type === 'frost' || tw.type === 'arc') tv.head.rotation.y += dt * (tw.type === 'frost' ? 1.2 : 0);
+      if (tw.type === 'frost') tv.head.rotation.y += dt * 1.2;
+      else { let dl = tw.aim - tv.head.rotation.y; dl = Math.atan2(Math.sin(dl), Math.cos(dl)); tv.head.rotation.y += dl * Math.min(1, dt * 12); }
       if (tv.barrel && tw.type === 'frost') tv.barrel.position.y = Math.sin(this.pulse * 2 + tw.x) * 0.3;
+      if (tw.type === 'pulse' || tw.type === 'rail' || tw.type === 'flak') tv.head.position.z = -tv.recoil * 0.5;
       tv.recoil = Math.max(0, tv.recoil - dt * 6);
     }
     for (const [id, tv] of this.towers) if (!seen.has(id)) { this.scene.remove(tv.root); this.towers.delete(id); }

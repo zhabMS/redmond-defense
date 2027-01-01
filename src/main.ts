@@ -45,7 +45,7 @@ async function boot() {
   $('loading').classList.add('hidden');
   requestAnimationFrame(loop);
   const w = window as any;
-  w.__game = { S, get sim() { return S.sim; }, view, start: startLevel, world };
+  w.__game = { S, get sim() { return S.sim; }, view, start: startLevel, world, Bot, SIM_DT };
   if (params.has('level')) {
     startLevel(Math.max(0, Number(params.get('level')) - 1));
     if (params.has('speed')) S.speed = Number(params.get('speed'));
@@ -362,8 +362,8 @@ function renderPanel() {
     const nextSt = t.level < MAX_TOWER_LEVEL ? towerStats(d, t.level + 1) : null;
     const dm = t.type === 'frost' ? `Slow <b>${Math.round(st.slow * 100)}%</b>` : `Damage <b>${Math.round(st.dmg)}</b>${nextSt ? ` <small style="color:var(--good)">→${Math.round(nextSt.dmg)}</small>` : ''}`;
     html = `<h3>${d.icon} ${d.name} <span style="color:var(--gold)">${stars(t.level)}</span></h3>
-      <div class="grid"><span>${dm}</span><span>Rate <b>${(st.rate * t.rateMult).toFixed(1)}/s</b></span><span>Range <b>${Math.round(st.range * t.rangeMult)}m</b></span></div>
-      <div class="sub">Kills <b>${t.kills}</b>${t.discount ? ` · upgrades ${Math.round(t.discount * 100)}% off` : ''}</div>${boostLines(t)}
+      <div class="grid"><span>${dm}</span><span>Rate <b data-dyn>${(st.rate * t.rateMult).toFixed(1)}/s</b></span><span>Range <b>${Math.round(st.range * t.rangeMult)}m</b></span></div>
+      <div class="sub">Kills <b data-dyn>${t.kills}</b>${t.discount ? ` · upgrades ${Math.round(t.discount * 100)}% off` : ''}</div>${boostLines(t)}
       <div class="row"><button class="buy" id="b-up" ${up === null || sim.money < up ? 'disabled' : ''}>${up === null ? 'Max level' : `Upgrade $${up}`}</button>
       <button id="b-mode">🎯 ${MODE_NAME[t.mode]}</button><button class="sell" id="b-sell">Sell +$${sim.sellValue(t)}</button><button id="b-close">✕</button></div>`;
   } else if (S.selFac) {
@@ -380,8 +380,15 @@ function renderPanel() {
     html = `<div class="hint">${hint}</div>`;
     if (S.hoverFac) { const d = FACILITIES[S.hoverFac.kind]; html = `<h3>${d.icon} ${S.hoverFac.name}</h3><div class="sub"><b>${d.title}</b>: ${d.blurb} ${S.hoverFac.active ? '(active)' : '$' + S.hoverFac.cost}</div>`; }
   }
-  if (html === panelKey) return;
-  panelKey = html;
+  const struct = html.replace(/(<b data-dyn>)[^<]*/g, '$1');
+  if (struct === panelKey) {
+    // same structure: refresh live numbers in place so buttons are never replaced under the pointer
+    const tpl = document.createElement('div'); tpl.innerHTML = html;
+    const olds = el.querySelectorAll('[data-dyn]'), news = tpl.querySelectorAll('[data-dyn]');
+    olds.forEach((o, i) => { if (news[i] && o.textContent !== news[i].textContent) o.textContent = news[i].textContent; });
+    return;
+  }
+  panelKey = struct;
   el.innerHTML = html;
   el.classList.toggle('idle', !(S.shop || S.selTower || S.selFac || S.hoverFac));
   document.body.classList.toggle('has-panel', !!(S.shop || S.selTower || S.selFac));
@@ -406,10 +413,11 @@ function renderWave() {
   const nw = sim.nextWave();
   const box = $('wave-preview');
   const btn = $('btn-wave') as HTMLButtonElement;
-  if (!nw) { box.innerHTML = `<span>All waves launched</span>`; btn.textContent = 'Final wave…'; btn.disabled = true; btn.classList.remove('ready'); return; }
+  if (!nw) { box.innerHTML = `<span>All waves launched</span>`; box.dataset.h = ''; btn.textContent = 'Final wave…'; btn.disabled = true; btn.classList.remove('ready'); return; }
   const parts = (Object.keys(nw.summary) as (keyof typeof ENEMIES)[]).map((k) => `<span class="${k === 'boss' ? 'boss' : ''}" title="${ENEMIES[k].name}: ${ENEMIES[k].desc}">${ENEMIES[k].icon}×${nw.summary[k]}</span>`);
   const air = (nw.summary.drone ?? 0) > 0 ? '<span style="color:#0e7490">✈ air!</span>' : '';
-  box.innerHTML = `<span><b>Next:</b></span>${parts.join('')}${air}`;
+  const wh = `<span><b>Next:</b></span>${parts.join('')}${air}`;
+  if (box.dataset.h !== wh) { box.dataset.h = wh; box.innerHTML = wh; }
   btn.disabled = false;
   const idle = sim.enemies.length === 0;
   btn.textContent = idle ? `▶ Start wave ${sim.wavesStarted + 1}` : `⏩ Call wave ${sim.wavesStarted + 1} early`;
