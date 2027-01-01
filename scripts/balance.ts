@@ -22,7 +22,7 @@ for (const def of LEVELS) {
   for (let seed = seed0; seed < seed0 + nSeeds; seed++) {
     const sim = new Sim(world, level);
     sim.recordEvents = false;
-    const bot = skill < 0 ? new BeginnerBot(sim, seed) : new Bot(sim, skill, seed, useFac);
+    const bot = skill < 0 ? new BeginnerBot(sim, seed, Number(process.env.SLOPPY ?? 0)) : new Bot(sim, skill, seed, useFac);
     const log: string[] = [];
     let lastW = 0;
     while (!sim.over && sim.time < 2400) {

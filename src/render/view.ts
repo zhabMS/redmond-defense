@@ -415,6 +415,7 @@ export class GameView {
 
     // towers
     const seen = new Set<number>();
+    const tzs = 1.9 * Math.min(1.6, Math.max(1, this.camera.position.distanceTo(this.controls.target) / 520));
     for (const tw of sim.towers) {
       seen.add(tw.id);
       let tv = this.towers.get(tw.id);
@@ -424,6 +425,7 @@ export class GameView {
         tv = { root: m.root, head: m.head, barrel: m.barrel, level: 0, recoil: 0, deco: null, baseY: m.head.position.y };
         this.scene.add(m.root); this.towers.set(tw.id, tv);
       }
+      tv.root.scale.setScalar(tzs);
       if (tv.level !== tw.level) { this.setTowerLevel(tv, tw); }
       if (tw.type === 'frost') tv.head.rotation.y += dt * 1.2;
       else { let dl = tw.aim - tv.head.rotation.y; dl = Math.atan2(Math.sin(dl), Math.cos(dl)); tv.head.rotation.y += dl * Math.min(1, dt * 12); }
@@ -447,6 +449,8 @@ export class GameView {
     const counts = new Map<EnemyType, number>();
     let nhp = 0;
     const camQ = this.camera.quaternion;
+    // keep enemies readable when zoomed far out (portrait phones frame a wide area)
+    const zs = Math.min(2.2, Math.max(1, this.camera.position.distanceTo(this.controls.target) / 380));
     for (const e of sim.enemies) {
       if (!e.alive) continue;
       const mesh = this.enemyMesh.get(e.type)!;
@@ -457,7 +461,7 @@ export class GameView {
       const y = e.air ? 12 + Math.sin(this.elapsed * 3 + e.id) * 0.8 : 0;
       this.tmpV.set(e.x, y, e.z);
       this.qn.setFromAxisAngle(AXIS_Y, e.heading + (e.air ? Math.sin(this.elapsed * 2 + e.id) * 0.1 : 0));
-      const sc = def.size * 1.6;
+      const sc = def.size * 1.6 * zs;
       this.m4.compose(this.tmpV, this.qn, SCALE.set(sc, sc, sc));
       mesh.setMatrixAt(i, this.m4);
       const flash = e.flash > 0;
@@ -466,8 +470,8 @@ export class GameView {
       // health bar
       if (e.hp < e.maxHp || e.type === 'boss') {
         const f = Math.max(0, e.hp / e.maxHp);
-        const w = (e.type === 'boss' ? 16 : e.type === 'tank' ? 9 : 6.5);
-        const by = y + (e.air ? 8 : ENEMY_HEIGHT[e.type] * def.size * 1.6 + 2.2);
+        const w = (e.type === 'boss' ? 16 : e.type === 'tank' ? 9 : 6.5) * zs;
+        const by = y + (e.air ? 8 : ENEMY_HEIGHT[e.type] * def.size * 1.6 * zs + 2.2);
         if (nhp < 300) {
           this.tmpV.set(e.x, by, e.z);
           this.m4.compose(this.tmpV, camQ, SCALE.set(w + 0.6, 1.3, 1));

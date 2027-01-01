@@ -67,6 +67,7 @@ function startLevel(idx: number) {
   const def = LEVELS[idx];
   const level = buildLevel(map, world.graph, def);
   const sim = new Sim(world, level, relevantFacilities(map, level));
+  speedHinted = false; confirmUntil = 0; $('btn-speed').classList.remove('nudge');
   Object.assign(S, { sim, levelIdx: idx, speed: 1, paused: false, shop: null, selTower: null, selFac: null, hydrantArm: false, ghost: null, ended: false, bot: null, tut: save.tutorial ? 9 : 0, endTimer: 0, lastWaveCalled: 0, ghostPending: false });
   view.setLevel(sim);
   view.setBuildMode(false);
@@ -120,11 +121,20 @@ function setupUi() {
   $('btn-resume').onclick = () => { showMenu(false); S.paused = false; syncSpeed(); };
   $('btn-help').onclick = () => $('help').classList.remove('hidden');
   $('btn-help-close').onclick = () => $('help').classList.add('hidden');
-  $('btn-speed').onclick = () => { S.speed = S.speed >= 4 ? 1 : S.speed * 2; syncSpeed(); };
+  $('btn-speed').onclick = () => { $('btn-speed').classList.remove('nudge'); S.speed = S.speed >= 4 ? 1 : S.speed * 2; syncSpeed(); };
   $('btn-pause').onclick = togglePause;
   $('btn-sound2').onclick = () => $('btn-sound').click();
   $('btn-sound').onclick = () => { sfx.muted = !sfx.muted; save.muted = sfx.muted; writeSave(save); sfx.unlock(); syncSpeed(); };
-  $('btn-wave').onclick = () => { sfx.unlock(); callWave(); };
+  $('btn-wave').onclick = () => {
+    sfx.unlock();
+    const sim = S.sim;
+    // skipping ahead while enemies are alive is deliberate: the first tap only arms it
+    if (sim && sim.enemies.length > 0 && sim.wavesStarted > 0) {
+      if (performance.now() > confirmUntil) { confirmUntil = performance.now() + 2600; renderWave(); return; }
+      confirmUntil = 0;
+    }
+    callWave();
+  };
   $('btn-auto').onclick = () => { S.auto = !S.auto; syncSpeed(); };
   $('btn-hydrant').onclick = () => {
     const sim = S.sim; if (!sim) return;
@@ -169,6 +179,8 @@ function popup(x: number, y: number, z: number, text: string, cls = '') {
   setTimeout(() => el.remove(), 1100);
 }
 
+let confirmUntil = 0;
+let speedHinted = false;
 function callWave() {
   const sim = S.sim; if (!sim || sim.over) return;
   if (S.tut < 3 && sim.towers.length === 0) { toast('Build at least one tower first! Pick one below.', 'bad'); sfx.play('error'); return; }
@@ -278,6 +290,9 @@ function onTap(t: { x: number; z: number; clientX: number; clientY: number; poin
   const fac = nearestFacility(t.x, t.z, t.clientX, t.clientY, 15);
   if (S.shop) {
     if (tower && td < 4.5) { selectTower(tower.id); return; }
+    // a second tap on the pending preview always builds, even if a floating icon sits on top of it
+    const g0 = S.ghost; const gs = touch && g0 ? view.project(g0.x, 3, g0.z) : null;
+    if (g0 && gs && S.ghostPending && (Math.hypot(g0.x - snap(t.x), g0.z - snap(t.z)) < 9 || Math.hypot(gs.x - t.clientX, gs.y - t.clientY) < 40)) { placeAt(g0.x, g0.z); return; }
     const iconHit = nearestFacility(t.x, t.z, t.clientX, t.clientY, 0.001, true);
     if (iconHit) { selectFac(iconHit.id); sfx.play('build'); return; }
     if (fac && !touch && !sim.canPlace(snap(t.x), snap(t.z)).ok) { selectFac(fac.id); return; }
@@ -335,7 +350,7 @@ function renderShop() {
     const d = TOWERS[t];
     const el = document.createElement('button');
     el.className = 'card' + (S.shop === t ? ' sel' : '') + (sim.money < d.cost ? ' poor' : '');
-    el.innerHTML = `<kbd>${i + 1}</kbd><div class="ic">${d.icon}</div><div class="nm">${d.name}</div><div class="pr">$${d.cost}</div>`;
+    el.innerHTML = `<kbd>${i + 1}</kbd><div class="ic">${d.icon}</div><div class="nm">${window.innerWidth <= 720 ? d.name.split(' ')[0] : d.name}</div><div class="pr">$${d.cost}</div>`;
     el.title = `${d.name}: ${d.tagline}`;
     el.onclick = () => { sfx.unlock(); selectShop(t); };
     box.appendChild(el);
@@ -418,7 +433,7 @@ function renderPanel() {
   on('b-act', () => {
     const f = sim.facilities.find((q) => q.id === S.selFac)!; const r = sim.activate(f.id);
     if (!r.ok) { toast(r.reason ?? 'Cannot activate', 'bad'); sfx.play('error'); return; }
-    sfx.play('facility'); toast(`${FACILITIES[f.kind].icon} ${f.name} is open for business! ${FACILITIES[f.kind].blurb}`, 'good'); popup(f.x, 34, f.z, `${f.name} — ${FACILITIES[f.kind].title}`, 'heal');
+    sfx.play('facility'); toast(`${FACILITIES[f.kind].icon} ${f.name} is open for business! ${FACILITIES[f.kind].blurb}`, 'good'); popup(f.x, 34, f.z, FACILITIES[f.kind].title, 'fac');
     if (S.tut < 4) S.tut = 4;
     renderShop(); panelKey = ''; renderPanel();
   });
@@ -436,7 +451,9 @@ function renderWave() {
   if (box.dataset.h !== wh) { box.dataset.h = wh; box.innerHTML = wh; }
   btn.disabled = false;
   const idle = sim.enemies.length === 0;
-  btn.textContent = idle ? `▶ Start wave ${sim.wavesStarted + 1}` : `⏩ Next wave now (${sim.wavesStarted + 1})`;
+  const armed = !idle && performance.now() < confirmUntil;
+  btn.textContent = idle ? `▶ Start wave ${sim.wavesStarted + 1}` : armed ? '⚠ Tap again to skip ahead' : `⏩ Call wave ${sim.wavesStarted + 1} early`;
+  btn.classList.toggle('armed', armed);
   btn.classList.toggle('ready', idle);
 }
 
@@ -455,6 +472,7 @@ function updateHud() {
   hb.classList.toggle('hidden', !sim.hydrantUnlocked);
   (hb.querySelector('i') as HTMLElement).style.height = sim.hydrantCd > 0 ? (sim.hydrantCd / BOOST.hydrant.cooldown) * 100 + '%' : '0';
   renderShop(); renderWave();
+  if (!speedHinted && sim.wavesStarted >= 1 && sim.kills === 0 && S.speed === 1 && sim.time - S.lastWaveCalled > 12 && sim.enemies.length > 0) { speedHinted = true; toast('⏩ Waiting? Tap the speed button to fast-forward', ''); $('btn-speed').classList.add('nudge'); }
   // tutorial banner
   if (S.tut < 2 && sim.towers.length > 0) S.tut = 2;
   if (S.tut === 2 && sim.wavesStarted > 0) S.tut = 3;
@@ -462,6 +480,8 @@ function updateHud() {
   const msgs = ['👇 <b>Pick a tower</b> below. A preview shows a strong spot by the roads — tap the glowing ground to build there.', '▶ <b>Tower built!</b> Press <b>Start wave</b> when you are ready.', '', '☕ <b>Tip:</b> tap a floating ☕ or 🏥 icon to activate real Redmond businesses for bonuses.'];
   let m = '';
   if (S.tut === 0) m = msgs[0]; else if (S.tut === 2) m = msgs[1]; else if (S.tut === 3 && sim.towers.length >= 2 && sim.money >= 80 && sim.wavesStarted >= 1) m = msgs[3];
+  if (S.shop || S.selTower || S.selFac) m = '';
+  $('hud').classList.toggle('hasbanner', !!m);
   if (m) { bn.innerHTML = m; bn.classList.remove('hidden'); } else bn.classList.add('hidden');
   if (S.tut === 3 && sim.facilities.some((f) => f.active)) S.tut = 9;
   if (S.tut >= 4 && !save.tutorial && S.tut !== 2) { save.tutorial = true; writeSave(save); }
@@ -473,6 +493,7 @@ let lastLives = 20;
 const LABEL_KINDS_FAR = new Set(['hospital', 'fire', 'police', 'library', 'market', 'clinic']);
 function updateLabels() {
   const sim = S.sim; if (!sim) return;
+  labelJobs = [];
   updateLandmarks();
   const dist = view.camera.position.distanceTo(view.controls.target);
   for (const f of sim.facilities) {
@@ -486,13 +507,17 @@ function updateLabels() {
     const p = view.project(f.x, 28, f.z);
     if (!p.visible) { if (el) el.style.display = 'none'; continue; }
     if (!el) { el = document.createElement('div'); el.className = 'lbl'; el.textContent = f.name.length > 26 ? f.name.slice(0, 25) + '…' : f.name; $('labels').appendChild(el); labelEls.set(f.id, el); }
-    el.style.display = ''; el.classList.toggle('on', f.active);
-    el.style.left = p.x + 'px'; el.style.top = (p.y + Math.max(10, Math.min(34, 5200 / p.dist * 1.2))) + 'px';
+    el.classList.toggle('on', f.active);
+    labelJobs.push({ el, x: p.x, y: p.y + Math.max(10, Math.min(34, 5200 / p.dist * 1.2)), prio: f.id === S.selFac || f.id === S.hoverFac?.id ? 9 : f.active ? 4 : LABEL_KINDS_FAR.has(f.kind) ? 2 : 1 });
   }
+  flushLabels();
 }
 
 const LM_ICON: Record<string, string> = { hall: '🏛️', park: '🌳', river: '🌊', trail: '🚲', transit: '🚌', hist: '🏰' };
 const lmEls: HTMLDivElement[] = [];
+interface LabelJob { el: HTMLDivElement; x: number; y: number; prio: number }
+let labelJobs: LabelJob[] = [];
+const labelW = new WeakMap<HTMLDivElement, number>();
 function updateLandmarks() {
   const lms = map.landmarks ?? [];
   const dist = view.camera.position.distanceTo(view.controls.target);
@@ -503,7 +528,29 @@ function updateLandmarks() {
     const p = on ? view.project(l.x, 6, l.z) : null;
     if (!p || !p.visible) { if (el) el.style.display = 'none'; continue; }
     if (!el) { el = document.createElement('div'); el.className = 'lbl lm'; el.textContent = `${LM_ICON[l.t] ?? '📍'} ${l.n}`; $('labels').appendChild(el); lmEls[i] = el; }
-    el.style.display = ''; el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+    labelJobs.push({ el, x: p.x, y: p.y, prio: l.t === 'hall' ? 3 : 1.5 });
+  }
+}
+/** Greedy label placement: higher priority first; skip labels that collide with each other or with HUD panels. */
+function flushLabels() {
+  const jobs = labelJobs; labelJobs = [];
+  const obstacles: DOMRect[] = [];
+  for (const id of ['topbar', 'panel', 'shop', 'wave-card', 'btn-hydrant', 'banner']) {
+    const e = document.getElementById(id);
+    if (e && e.offsetParent !== null && !$('hud').classList.contains('hidden')) obstacles.push(e.getBoundingClientRect());
+  }
+  jobs.sort((a, b) => b.prio - a.prio);
+  const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  const vw = window.innerWidth;
+  for (const j of jobs) {
+    j.el.style.display = '';
+    let w = labelW.get(j.el);
+    if (!w) { w = j.el.offsetWidth || 80; labelW.set(j.el, w); }
+    const r = { x0: j.x - w / 2, x1: j.x + w / 2, y0: j.y, y1: j.y + 20 };
+    const bad = r.x0 < 2 || r.x1 > vw - 2 || obstacles.some((o) => r.x1 > o.left - 2 && r.x0 < o.right + 2 && r.y1 > o.top - 2 && r.y0 < o.bottom + 2) || placed.some((p) => r.x1 > p.x0 - 3 && r.x0 < p.x1 + 3 && r.y1 > p.y0 - 2 && r.y0 < p.y1 + 2);
+    if (bad && j.prio < 5) { j.el.style.display = 'none'; continue; }
+    placed.push(r);
+    j.el.style.left = j.x + 'px'; j.el.style.top = j.y + 'px';
   }
 }
 

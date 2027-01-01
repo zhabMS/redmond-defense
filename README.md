@@ -95,3 +95,9 @@ npm run balance -- 0 1 1 10    # headless balance harness: a scripted player pla
 - **Landmarks:** real OSM names are labelled on the map (Redmond City Hall, Sammamish River and Trail, Marymoor Park, Downtown Park, Transit Center...). Activating a business shows its real name.
 - **First-time help:** selecting your first tower previews a strong build spot; the build area is brighter close to the lanes; a loss explains what leaked.
 - **Deploying:** `npm run hooks` once (a pre-push hook dispatches the Pages workflow after pushes to main) or `npm run deploy` (push, dispatch, wait, verify `version.txt` on the live site). GitHub's own push trigger did not fire for this repo; the menu footer shows the live build id.
+
+## Round 3 notes
+
+- **Level 1 is now forgiving:** enemy routes are trimmed to ~480 m (first contact in about 30 s), no armor until wave 7, a single boss on the final wave, 25 lives, and the city's own landmark fires on enemies that get within 55 m of the base. `npm run balance -- 1 -1 1 12` plays a scripted *beginner* (5-7 Pulse Turrets near the suggested spot): it wins level 1 every time (`SLOPPY=50` drifts the placement 50 m off and still wins most runs); level 2 is winnable by it occasionally.
+- **Portrait phones:** wave button hides while a build/tower/business card is open, early "call wave" needs a second tap, the card is compact, all 6 tower chips fit 390 px, labels avoid each other and the HUD, enemies and towers scale up when zoomed out.
+- `scripts/facilities-check.mjs` checks in a real browser that the cafe speeds towers up and the hospital heals.

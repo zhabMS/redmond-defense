@@ -30,6 +30,8 @@ interface Pending { at: number; x: number; z: number; r: number; dmg: number; ti
 export type Phase = 'ready' | 'running' | 'won' | 'lost';
 
 export const SIM_DT = 0.05;
+/** The base's own point defence. */
+export const BASE_GUARD = { range: 55, dmg: 16, interval: 0.9 };
 export const MAX_LANE_DIST = 90;
 
 export class Sim {
@@ -43,6 +45,7 @@ export class Sim {
   kills = 0;
   leaked = 0;
   leakBy: Partial<Record<EnemyType, number>> = {};
+  private guardCd = 0;
   towers: Tower[] = [];
   enemies: Enemy[] = [];
   facilities: Facility[] = [];
@@ -202,6 +205,13 @@ export class Sim {
     if (this.facilities.some((f) => f.kind === 'hospital' && f.active)) {
       this.hospitalTimer += dt;
       if (this.hospitalTimer >= BOOST.hospitalInterval) { this.hospitalTimer = 0; this.heal(1); }
+    }
+    // base guard: the landmark itself zaps the nearest enemy that gets close, a safety net for new players
+    this.guardCd -= dt;
+    if (this.guardCd <= 0) {
+      const b = this.level.base; let near: Enemy | null = null, nd = BASE_GUARD.range ** 2;
+      for (const e of this.enemies) { if (!e.alive) continue; const d = (e.x - b.x) ** 2 + (e.z - b.z) ** 2; if (d < nd) { nd = d; near = e; } }
+      if (near) { this.guardCd = BASE_GUARD.interval; this.emit({ k: 'beam', type: 'arc', pts: [b.x, b.z, near.x, near.z] }); this.hurt(near, BASE_GUARD.dmg, 0, null); } else this.guardCd = 0.2;
     }
     // enemies
     const police = this.facilities.filter((f) => f.kind === 'police' && f.active);

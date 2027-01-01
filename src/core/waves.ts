@@ -26,7 +26,7 @@ export function generateWave(level: LevelDef, w: number, laneCount: number): Wav
   const budget = ramp(level.budgetScale, w) * (48 + 20 * w + 1.9 * w * w);
   const last = !level.endless && w === level.waves - 1;
   const boss = level.gentle ? last : (w + 1) % 10 === 0 || (last && level.waves >= 10);
-  const unlock = level.gentle ? { ...UNLOCK, drone: 3, tank: 6, carrier: 9 } : UNLOCK;
+  const unlock = level.gentle ? { ...UNLOCK, scooter: 3, drone: 4, tank: 7, carrier: 10 } : UNLOCK;
   const pool = (Object.keys(UNLOCK) as EnemyType[]).filter((t) => t !== 'boss' && unlock[t] <= w);
   // pick 1..3 featured types with weights
   const themes: EnemyType[][] = [];

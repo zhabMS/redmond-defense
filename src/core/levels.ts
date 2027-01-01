@@ -23,7 +23,7 @@ export const LEVELS: LevelDef[] = [
     id: 2, name: 'Town Center Siege', blurb: 'Three lanes close in on Redmond Town Center. Enemies come in from the highway.',
     base: { x: 183, z: 277, name: 'Redmond Town Center' },
     spawns: [{ x: -124, z: -1213, name: 'North Gate' }, { x: 1105, z: 312, name: 'East Gate' }, { x: -847, z: 744, name: 'Southwest Gate' }],
-    waves: 16, startMoney: 380, lives: 20, hpScale: 1.6, rewardScale: 1, budgetScale: 2.0, seed: 23, facilityCostScale: 1,
+    waves: 16, startMoney: 380, lives: 20, hpScale: 2.0, rewardScale: 1, budgetScale: 2.4, seed: 23, facilityCostScale: 1,
   },
   {
     id: 3, name: 'Rush Hour', blurb: 'Four lanes. The whole invasion arrives at once in the heart of downtown.',

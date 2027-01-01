@@ -41,7 +41,7 @@ async function run() {
       // find a legal spot beside a lane and centre the camera on it
       const spot = await page.evaluate(() => {
         const g = window.__game; const sim = g.sim; const l = sim.level.lanes[1];
-        for (let d = 250; d < l.path.length; d += 7) { const p = l.path.at(d); for (const o of [13, -13, 17, -17]) if (sim.canPlace(p.x + o, p.z).ok && sim.canPlace(p.x + o + 12, p.z + 2).ok) { g.view.snapCamera(p.x, p.z, 170, 0.4); return { x: p.x + o, z: p.z, x2: p.x + o + 12, z2: p.z + 2 }; } }
+        for (let d = 60; d < l.path.length; d += 7) { const p = l.path.at(d); for (const o of [13, -13, 17, -17]) if (sim.canPlace(p.x + o, p.z).ok && sim.canPlace(p.x + o + 12, p.z + 2).ok) { g.view.snapCamera(p.x, p.z, 170, 0.4); return { x: p.x + o, z: p.z, x2: p.x + o + 12, z2: p.z + 2 }; } }
       });
       check(!!spot, `${tag}: found a build spot`);
       await page.waitForTimeout(700);

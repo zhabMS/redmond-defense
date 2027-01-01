@@ -165,10 +165,12 @@ export class BeginnerBot {
   private lastWave = -99;
   private maxTowers: number;
   private anchor: { x: number; z: number } | null;
-  constructor(private sim: Sim, seed = 5) {
+  /** `sloppy` = metres the player drifts from the suggested spot (a careless first game). */
+  constructor(private sim: Sim, seed = 5, sloppy = 0) {
     this.rand = rng(seed * 7919 + 13);
     this.maxTowers = 5 + Math.floor(this.rand() * 3);
     this.anchor = suggestSpot(sim);
+    if (this.anchor && sloppy) { const a = this.rand() * Math.PI * 2; this.anchor = { x: this.anchor.x + Math.cos(a) * sloppy, z: this.anchor.z + Math.sin(a) * sloppy }; }
   }
   step(dt: number) {
     const sim = this.sim;

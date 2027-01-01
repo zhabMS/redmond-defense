@@ -57,7 +57,7 @@ describe('balance (scripted player)', () => {
     for (let seed = 1; seed <= 6; seed++) {
       const level = buildLevel(map, world.graph, LEVELS[0]);
       const sim = new Sim(world, level); sim.recordEvents = false;
-      const bot = new BeginnerBot(sim, seed);
+      const bot = new BeginnerBot(sim, seed, seed % 2 ? 0 : 30);
       while (!sim.over && sim.time < 3000) { bot.step(SIM_DT); sim.update(SIM_DT); }
       expect(sim.phase).toBe('won');
       expect(sim.lives).toBeGreaterThanOrEqual(10);
