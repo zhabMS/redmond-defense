@@ -10,8 +10,11 @@ export function rng(seed: number) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
+/** Level difficulty scaling eases in over the first 10 waves so early waves are fair on every level. */
+export function ramp(scale: number, w: number): number { return 1 + (scale - 1) * Math.min(1, w / 10); }
+
 export function waveHpMult(level: LevelDef, w: number): number {
-  const base = level.hpScale * (1 + 0.07 * w + 0.008 * w * w);
+  const base = ramp(level.hpScale, w) * (1 + 0.07 * w + 0.008 * w * w);
   return level.endless ? base * Math.pow(1.06, Math.max(0, w - 12)) : base;
 }
 
@@ -20,7 +23,7 @@ const UNLOCK: Record<EnemyType, number> = { bot: 0, scooter: 1, drone: 2, tank: 
 /** Deterministic wave generator: budget-based composition with themed waves and bosses every 10th wave (and the final wave). */
 export function generateWave(level: LevelDef, w: number, laneCount: number): WaveDef {
   const r = rng(level.seed * 1000 + w * 7919);
-  const budget = level.budgetScale * (48 + 20 * w + 1.9 * w * w);
+  const budget = ramp(level.budgetScale, w) * (48 + 20 * w + 1.9 * w * w);
   const last = !level.endless && w === level.waves - 1;
   const boss = (w + 1) % 10 === 0 || (last && level.waves >= 10);
   const pool = (Object.keys(UNLOCK) as EnemyType[]).filter((t) => t !== 'boss' && UNLOCK[t] <= w);

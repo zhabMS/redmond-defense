@@ -80,22 +80,22 @@ export interface FacilityDef {
   color: number; title: string; blurb: string;
 }
 export const FACILITIES: Record<FacilityKind, FacilityDef> = {
-  cafe: { kind: 'cafe', label: 'Coffee shop', icon: '☕', cost: 80, radius: 55, color: 0xb45309, title: 'Caffeinated', blurb: 'Towers within range fire 25% faster.' },
+  cafe: { kind: 'cafe', label: 'Coffee shop', icon: '☕', cost: 60, radius: 60, color: 0xb45309, title: 'Caffeinated', blurb: 'Towers within range fire 35% faster.' },
   hospital: { kind: 'hospital', label: 'Hospital', icon: '🏥', cost: 260, radius: 0, color: 0xec4899, title: 'Emergency Ward', blurb: 'Restores 1 base life every 20 seconds.' },
   clinic: { kind: 'clinic', label: 'Urgent care', icon: '⚕️', cost: 110, radius: 0, color: 0xec4899, title: 'Urgent Care', blurb: 'Restores 1 base life after every wave.' },
   fire: { kind: 'fire', label: 'Fire station', icon: '🚒', cost: 220, radius: 0, color: 0xdc2626, title: 'Hydrant Blast', blurb: 'Unlocks a callable water blast: big area damage and slow. 35 s cooldown.' },
   police: { kind: 'police', label: 'Police station', icon: '🚓', cost: 200, radius: 85, color: 0x2563eb, title: 'Roadblock', blurb: 'Enemies inside the zone move 25% slower.' },
-  school: { kind: 'school', label: 'School', icon: '🎒', cost: 90, radius: 60, color: 0x16a34a, title: 'Study Hall', blurb: 'Towers in range get +12% range and 25% cheaper upgrades.' },
-  library: { kind: 'library', label: 'Library', icon: '📚', cost: 110, radius: 60, color: 0x16a34a, title: 'Study Hall', blurb: 'Towers in range get +12% range and 25% cheaper upgrades.' },
+  school: { kind: 'school', label: 'School', icon: '🎒', cost: 70, radius: 60, color: 0x16a34a, title: 'Study Hall', blurb: 'Towers in range get +12% range and 25% cheaper upgrades.' },
+  library: { kind: 'library', label: 'Library', icon: '📚', cost: 90, radius: 60, color: 0x16a34a, title: 'Study Hall', blurb: 'Towers in range get +12% range and 25% cheaper upgrades.' },
   townhall: { kind: 'townhall', label: 'City Hall', icon: '🏛️', cost: 0, radius: 0, color: 0xfacc15, title: 'Base', blurb: 'Your base.' },
   market: { kind: 'market', label: 'Supermarket', icon: '🛒', cost: 150, radius: 0, color: 0xf59e0b, title: 'Shoppers', blurb: 'Adds $3 income every second.' },
-  food: { kind: 'food', label: 'Restaurant', icon: '🍔', cost: 50, radius: 45, color: 0xf97316, title: 'Lunch Rush', blurb: 'Kills by towers in range pay +40% bounty.' },
+  food: { kind: 'food', label: 'Restaurant', icon: '🍔', cost: 40, radius: 45, color: 0xf97316, title: 'Lunch Rush', blurb: 'Kills by towers in range pay +50% bounty.' },
   bank: { kind: 'bank', label: 'Bank', icon: '🏦', cost: 100, radius: 0, color: 0xca8a04, title: 'Interest', blurb: 'Pays $30 at the end of every wave.' },
 };
 
 export const BOOST = {
-  cafeRate: 0.25,
-  foodBounty: 0.4,
+  cafeRate: 0.35,
+  foodBounty: 0.5,
   schoolRange: 0.12,
   schoolDiscount: 0.25,
   policeSlow: 0.25,

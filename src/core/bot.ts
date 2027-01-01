@@ -14,7 +14,7 @@ export class Bot {
   private lastWave = -1;
   private seenAir = false;
   private seenArmor = false;
-  constructor(private sim: Sim, private skill = 1, seed = 5) {
+  constructor(private sim: Sim, private skill = 1, seed = 5, private useFacilities = true) {
     this.rand = rng(seed);
     const lv = sim.level;
     for (const l of lv.lanes) {
@@ -60,13 +60,14 @@ export class Bot {
     for (const e of sim.enemies) { if (e.air) this.seenAir = true; if (e.armor >= 5) this.seenArmor = true; }
     const nw = sim.nextWave();
     if (nw && (nw.summary.drone ?? 0) > 0) this.seenAir = true;
+    if (nw && ((nw.summary.tank ?? 0) > 0 || nw.boss)) this.seenArmor = true;
     if (this.timer > 0) return;
     this.timer = 0.4 / this.skill;
 
     // call next wave
     if (nw && sim.phase !== 'won') {
       const idle = sim.enemies.length === 0;
-      const ready = sim.wavesStarted === 0 ? sim.time > 12 / this.skill && sim.towers.length >= 3 : idle || sim.time - this.lastWave > 32 / this.skill;
+      const ready = sim.wavesStarted === 0 ? sim.time > 12 / this.skill && sim.towers.length >= 3 : idle || sim.time - this.lastWave > 70 / this.skill;
       if (ready && sim.time - (this.lastWave) > 3) { sim.startWave(); this.lastWave = sim.time; }
     }
     this.hydrant();
@@ -90,7 +91,7 @@ export class Bot {
     const nw = sim.nextWave();
     // facilities first if they are good value
     for (const f of sim.facilities) {
-      if (f.active || sim.money < f.cost + 20) continue;
+      if (!this.useFacilities || f.active || sim.money < f.cost + 20) continue;
       let worth = false;
       const near = sim.towers.filter((t) => Math.hypot(t.x - f.x, t.z - f.z) <= f.radius).length;
       switch (f.kind) {

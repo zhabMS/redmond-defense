@@ -13,6 +13,7 @@ const only = process.argv[2] ? Number(process.argv[2]) : 0;
 const skill = process.argv[3] ? Number(process.argv[3]) : 1;
 const seed0 = process.argv[4] ? Number(process.argv[4]) : 5;
 const nSeeds = process.argv[5] ? Number(process.argv[5]) : 1;
+const useFac = process.argv[6] !== 'nofac';
 for (const def of LEVELS) {
   if (only && def.id !== only) continue;
   const level = buildLevel(map, world.graph, def);
@@ -21,7 +22,7 @@ for (const def of LEVELS) {
   for (let seed = seed0; seed < seed0 + nSeeds; seed++) {
     const sim = new Sim(world, level);
     sim.recordEvents = false;
-    const bot = new Bot(sim, skill, seed);
+    const bot = new Bot(sim, skill, seed, useFac);
     const log: string[] = [];
     let lastW = 0;
     while (!sim.over && sim.time < 2400) {

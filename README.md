@@ -34,14 +34,14 @@ npm run build && npm run preview
 
 | Facility (OSM tag) | Effect once activated |
 | --- | --- |
-| ☕ Coffee shop (`amenity=cafe`) | **Caffeinated:** towers in the ring fire 25% faster |
+| ☕ Coffee shop (`amenity=cafe`) | **Caffeinated:** towers in the ring fire 35% faster |
 | 🏥 Hospital (`amenity=hospital`) | **Emergency Ward:** +1 base life every 20 s |
 | ⚕️ Urgent care / clinic (`amenity=clinic`) | +1 base life after every wave |
 | 🚒 Fire station (`amenity=fire_station`) | Unlocks **Hydrant Blast**, a callable area strike + slow (35 s cooldown) |
 | 🚓 Police station (`amenity=police`) | **Roadblock:** enemies inside the ring move 25% slower |
 | 📚 Library / 🎒 School (`amenity=library/school`) | **Study Hall:** towers in range get +12% range and 25% cheaper upgrades |
 | 🛒 Supermarket / mall (`shop=supermarket/mall/department_store`) | +$3 income every second |
-| 🍔 Restaurant / fast food (`amenity=restaurant/fast_food`) | **Lunch Rush:** kills by towers in range pay +40% bounty |
+| 🍔 Restaurant / fast food (`amenity=restaurant/fast_food`) | **Lunch Rush:** kills by towers in range pay +50% bounty |
 | 🏦 Bank (`amenity=bank`) | +$30 at the end of every wave |
 
 Several of the same kind stack with diminishing returns. Names on the map are the real OSM names (Starbucks, QFC, Kaiser Permanente Redmond Medical Center, Redmond Library, ...).
