@@ -183,7 +183,8 @@ export class GameView {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const p of points) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
     const span = Math.max(x1 - x0, z1 - z0, 200);
-    this.flyTo((x0 + x1) / 2, (z0 + z1) / 2, Math.min(850, span * 0.8 + 160));
+    const asp = this.camera.aspect;
+    this.flyTo((x0 + x1) / 2, (z0 + z1) / 2, Math.min(1100, (span * 0.8 + 160) * (asp < 1 ? 1 / Math.pow(asp, 0.75) : 1)));
   }
   snapCamera(x: number, z: number, dist: number, azimuth = 0) {
     this.flight = null;

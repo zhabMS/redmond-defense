@@ -374,6 +374,7 @@ function renderPanel() {
   if (html === panelKey) return;
   panelKey = html;
   el.innerHTML = html;
+  el.classList.toggle('idle', !(S.shop || S.selTower || S.selFac || S.hoverFac));
   document.body.classList.toggle('has-panel', !!(S.shop || S.selTower || S.selFac));
   const on = (id: string, fn: () => void) => { const b = el.querySelector('#' + id) as HTMLElement | null; if (b) b.onclick = fn; };
   on('b-cancel', () => { clearBuild(); renderShop(); renderPanel(); });

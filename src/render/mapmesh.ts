@@ -6,7 +6,7 @@ import { polyArea, polyBounds, pointInPoly } from '../core/geometry';
 import { rng } from '../core/waves';
 
 class Buf {
-  pos: number[] = []; nor: number[] = []; col: number[] = []; idx: number[] = [];
+  pos: number[] = []; nor: number[] = []; col: number[] = []; idx: number[] = []; uv: number[] = [];
   get n() { return this.pos.length / 3; }
   geometry(): THREE.BufferGeometry | null {
     if (!this.pos.length) return null;
@@ -14,6 +14,7 @@ class Buf {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     if (this.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    if (this.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setIndex(this.idx);
     return g;
   }
@@ -141,7 +142,8 @@ export function buildMapMeshes(map: MapRaw, opts: { shadows: boolean }): MapMesh
   add(lineBuf.geometry(), solid(PALETTE.line));
 
   // buildings
-  const bb = new Buf();
+  const bb = new Buf(); // walls
+  const rb2 = new Buf(); // roofs
   const wallPalette = ['#f3e9d8', '#e9e3d6', '#ded6c8', '#f0dccb', '#dde4e8', '#ebe4dc', '#d8cec2', '#f1ecdc', '#e2d4c4', '#d3dde3'].map(hex);
   const roofPalette = ['#cbc4ba', '#bdb9b1', '#aeb4ba', '#d1c9be', '#a3aab4', '#c6bfb2'].map(hex);
   map.buildings.forEach((bd, bi) => {
@@ -164,6 +166,8 @@ export function buildMapMeshes(map: MapRaw, opts: { shadows: boolean }): MapMesh
       const nx = sign * dz / len, nz = -sign * dx / len;
       const base = bb.n;
       bb.pos.push(ax, 0, az, bx, 0, bz, bx, h, bz, ax, h, az);
+      const uu = len / 4.2, vv = Math.max(1, Math.round(h / 3.4));
+      bb.uv.push(0, 0, uu, 0, uu, vv, 0, vv);
       for (let k = 0; k < 4; k++) { bb.nor.push(nx, 0, nz); const shade = k < 2 ? 0.82 : 1; bb.col.push(wallCol.r * shade, wallCol.g * shade, wallCol.b * shade); }
       // winding so the geometric normal matches (nx,nz)
       // tri (0,1,2): u=(dx,0,dz), v=(dx,h,dz+0)→ compute cross.y-free: cross = u x v ; use explicit check
@@ -172,14 +176,17 @@ export function buildMapMeshes(map: MapRaw, opts: { shadows: boolean }): MapMesh
       if (cx * nx + cz * nz >= 0) bb.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
       else bb.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
     }
-    polyFlat(bb, p, h, roofCol);
+    polyFlat(rb2, p, h, roofCol);
     // polyFlat pushed colour for roof; fix heights (it used y for all verts)
   });
   const bgeo = bb.geometry()!;
-  const bmat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const bmat = new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTexture() });
   const buildingMesh = new THREE.Mesh(bgeo, bmat);
   buildingMesh.castShadow = opts.shadows; buildingMesh.receiveShadow = opts.shadows;
   group.add(buildingMesh);
+  const roofMesh = new THREE.Mesh(rb2.geometry()!, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  roofMesh.castShadow = opts.shadows; roofMesh.receiveShadow = opts.shadows;
+  group.add(roofMesh);
 
   // trees in parks / woods
   const trees = buildTrees(map);
@@ -217,4 +224,17 @@ function buildTrees(map: MapRaw): THREE.InstancedMesh | null {
   });
   mesh.instanceMatrix.needsUpdate = true;
   return mesh;
+}
+
+function windowTexture(): THREE.Texture {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#e4e8ee'; g.fillRect(0, 56, 64, 8); // floor band
+  g.fillStyle = '#8fa3b8';
+  g.fillRect(8, 14, 18, 26); g.fillRect(38, 14, 18, 26);
+  g.fillStyle = '#b5c6d8'; g.fillRect(8, 14, 18, 9); g.fillRect(38, 14, 18, 9);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
