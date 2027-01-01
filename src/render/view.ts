@@ -46,6 +46,7 @@ export class GameView {
   readonly controls: OrbitControls;
   readonly mobile = isMobile();
   private sun: THREE.DirectionalLight;
+  private sky!: THREE.Mesh;
   private map: MapMeshes;
   private levelGroup = new THREE.Group();
   private fx = new Fx();
@@ -82,7 +83,15 @@ export class GameView {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = this.mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     this.scene.background = new THREE.Color(SKY);
-    this.scene.fog = new THREE.Fog(SKY, 1100, 3600);
+    this.scene.fog = new THREE.Fog(SKY, 1000, 3300);
+    // gradient sky dome that follows the camera
+    const skyGeo = new THREE.SphereGeometry(6000, 24, 12);
+    const cols: number[] = []; const top = new THREE.Color(0x6fb0e8), hor = new THREE.Color(SKY), c = new THREE.Color();
+    const pa = skyGeo.attributes.position;
+    for (let i = 0; i < pa.count; i++) { const k = Math.max(0, pa.getY(i) / 6000); c.copy(hor).lerp(top, Math.pow(k, 0.6)); cols.push(c.r, c.g, c.b); }
+    skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    this.sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+    this.sky.renderOrder = -10; this.scene.add(this.sky);
     this.camera = new THREE.PerspectiveCamera(42, 1, 4, 7000);
 
     // lights
@@ -328,6 +337,7 @@ export class GameView {
     const t = this.controls.target;
     const cx = Math.max(B.minX + 80, Math.min(B.maxX - 80, t.x)), cz = Math.max(B.minZ + 80, Math.min(B.maxZ - 80, t.z));
     if (cx !== t.x || cz !== t.z) { this.camera.position.x += cx - t.x; this.camera.position.z += cz - t.z; t.x = cx; t.z = cz; }
+    this.sky.position.copy(this.camera.position);
     // sun follows target
     this.sun.position.set(t.x - 220, 380, t.z + 170); this.sun.target.position.set(t.x, 0, t.z);
     const dist = this.camera.position.distanceTo(t);
@@ -349,7 +359,7 @@ export class GameView {
     for (const fv of this.facs) {
       const f = fv.f;
       const d = Math.hypot(cam.x - f.x, cam.y, cam.z - f.z);
-      const s = Math.max(9, Math.min(64, d * (fv.f.kind === 'food' || fv.f.kind === 'bank' ? 0.025 : 0.042)));
+      const s = Math.max(8, Math.min(50, d * (f.kind === 'food' || f.kind === 'bank' ? 0.019 : 0.032)));
       fv.sprite.scale.setScalar(s);
       fv.sprite.position.y = fv.h + s * 0.15;
       if (fv.active !== f.active) {

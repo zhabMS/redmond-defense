@@ -11,7 +11,8 @@ export function rng(seed: number) {
 }
 
 export function waveHpMult(level: LevelDef, w: number): number {
-  return level.hpScale * (1 + 0.07 * w + 0.008 * w * w);
+  const base = level.hpScale * (1 + 0.07 * w + 0.008 * w * w);
+  return level.endless ? base * Math.pow(1.06, Math.max(0, w - 12)) : base;
 }
 
 const UNLOCK: Record<EnemyType, number> = { bot: 0, scooter: 1, drone: 2, tank: 4, boss: 99 };
@@ -20,8 +21,8 @@ const UNLOCK: Record<EnemyType, number> = { bot: 0, scooter: 1, drone: 2, tank: 
 export function generateWave(level: LevelDef, w: number, laneCount: number): WaveDef {
   const r = rng(level.seed * 1000 + w * 7919);
   const budget = level.budgetScale * (48 + 20 * w + 1.9 * w * w);
-  const last = w === level.waves - 1;
-  const boss = (w + 1) % 10 === 0 || last && level.waves >= 10;
+  const last = !level.endless && w === level.waves - 1;
+  const boss = (w + 1) % 10 === 0 || (last && level.waves >= 10);
   const pool = (Object.keys(UNLOCK) as EnemyType[]).filter((t) => t !== 'boss' && UNLOCK[t] <= w);
   // pick 1..3 featured types with weights
   const themes: EnemyType[][] = [];
@@ -59,7 +60,7 @@ export function generateWave(level: LevelDef, w: number, laneCount: number): Wav
     t = add(type, n, g, i === 0 ? 0 : t * 0.35 + 1);
   }
   if (boss) {
-    const bosses = last && level.waves >= 15 ? 2 : 1;
+    const bosses = (last && level.waves >= 15 ? 2 : 1) + (level.endless ? Math.floor(w / 20) : 0);
     const bt = Math.max(t * 0.5, 3);
     for (let i = 0; i < bosses; i++) { entries.push({ t: bt + i * 8, type: 'boss', lane: (laneCursor++) % laneCount }); summary.boss = (summary.boss ?? 0) + 1; }
   }

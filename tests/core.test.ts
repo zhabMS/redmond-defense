@@ -92,3 +92,31 @@ describe('waves', () => {
   });
   it('rng is seedable', () => { const a = rng(3), b = rng(3); expect(a()).toBe(b()); });
 });
+
+import { loadSave, recordResult } from '../src/save';
+describe('save data', () => {
+  it('records best score and unlocks the next level only on a win', () => {
+    const s = { unlocked: 1, best: {} as Record<number, { score: number; stars: number }>, muted: false, tutorial: false };
+    expect(recordResult(s, 1, 500, 0, false, 4)).toBe(true);
+    expect(s.unlocked).toBe(1);
+    expect(recordResult(s, 1, 400, 2, true, 4)).toBe(false);
+    expect(s.best[1]).toEqual({ score: 500, stars: 2 });
+    expect(s.unlocked).toBe(2);
+    recordResult(s, 4, 100, 0, true, 4);
+    expect(s.unlocked).toBe(2);
+  });
+  it('falls back to defaults when storage is unavailable', () => {
+    const s = loadSave();
+    expect(s.unlocked).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('endless mode', () => {
+  it('never runs out of waves and keeps getting harder', () => {
+    const lv = LEVELS.find((l) => l.endless)!;
+    const a = generateWave(lv, 30, 3), b = generateWave(lv, 60, 3);
+    expect(b.hpMult).toBeGreaterThan(a.hpMult * 2);
+    expect(b.entries.length).toBeGreaterThan(a.entries.length);
+    expect(generateWave(lv, 19, 3).summary.boss).toBeGreaterThanOrEqual(1);
+  });
+});

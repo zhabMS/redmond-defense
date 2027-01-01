@@ -103,7 +103,7 @@ function renderLevels() {
     const b = save.best[d.id];
     const el = document.createElement('button');
     el.className = 'lvl' + (locked ? ' locked' : '');
-    el.innerHTML = `<span class="num">${d.id}</span><h4>${d.name}</h4><p>${d.blurb}</p><div class="meta"><span>${d.spawns.length} lanes · ${d.waves} waves</span><span class="stars">${locked ? '🔒' : '★'.repeat(b?.stars ?? 0) + '☆'.repeat(3 - (b?.stars ?? 0))}</span></div><div class="meta"><span>${b ? 'Best ' + b.score : locked ? 'Win the previous level' : 'Not played yet'}</span></div>`;
+    el.innerHTML = `<span class="num">${d.id}</span><h4>${d.name}</h4><p>${d.blurb}</p><div class="meta"><span>${d.spawns.length} lanes · ${d.endless ? 'endless' : d.waves + ' waves'}</span><span class="stars">${locked ? '🔒' : '★'.repeat(b?.stars ?? 0) + '☆'.repeat(3 - (b?.stars ?? 0))}</span></div><div class="meta"><span>${b ? 'Best ' + b.score : locked ? 'Win the previous level' : 'Not played yet'}</span></div>`;
     el.onclick = () => { if (!locked) { sfx.unlock(); startLevel(i); } };
     box.appendChild(el);
   });
@@ -127,8 +127,9 @@ function setupUi() {
   };
   $('btn-retry').onclick = () => startLevel(S.levelIdx);
   $('btn-next').onclick = () => startLevel(S.levelIdx + 1);
-  $('btn-end-menu').onclick = () => { $('end').classList.add('hidden'); $('hud').classList.add('hidden'); previewLevel(S.levelIdx); S.sim = null; showMenu(true); previewLevel(S.levelIdx); };
+  $('btn-end-menu').onclick = () => { $('end').classList.add('hidden'); $('hud').classList.add('hidden'); previewLevel(S.levelIdx); showMenu(true); };
   window.addEventListener('keydown', onKey);
+  for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault());
   window.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   syncSpeed();
@@ -418,9 +419,10 @@ function renderWave() {
 function updateHud() {
   const sim = S.sim; if (!sim) return;
   const set = (id: string, v: string) => { const e = $(id).querySelector('b')!; if (e.textContent !== v) { e.textContent = v; return true; } return false; };
-  set('stat-wave', `${Math.min(sim.wavesStarted, sim.totalWaves)}/${sim.totalWaves}`);
+  set('stat-wave', `${sim.wavesStarted}/${isFinite(sim.totalWaves) ? sim.totalWaves : '∞'}`);
   if (set('stat-lives', String(sim.lives)) && sim.lives < lastLives) { $('stat-lives').classList.remove('flash'); void $('stat-lives').offsetWidth; $('stat-lives').classList.add('flash'); }
   lastLives = sim.lives;
+  $('stat-lives').classList.toggle('low', sim.lives <= Math.ceil(sim.maxLives * 0.3) && !sim.over);
   set('stat-money', String(Math.floor(sim.money)));
   const inc = $('stat-income'); const it = sim.income > 0 ? `+${sim.income.toFixed(1)}/s` : '';
   if (inc.textContent !== it) inc.textContent = it;
@@ -430,6 +432,8 @@ function updateHud() {
   (hb.querySelector('i') as HTMLElement).style.height = sim.hydrantCd > 0 ? (sim.hydrantCd / BOOST.hydrant.cooldown) * 100 + '%' : '0';
   renderShop(); renderWave();
   // tutorial banner
+  if (S.tut < 2 && sim.towers.length > 0) S.tut = 2;
+  if (S.tut === 2 && sim.wavesStarted > 0) S.tut = 3;
   const bn = $('banner');
   const msgs = ['👇 <b>Pick a tower</b> below, then tap the glowing ground next to a road.', '▶ <b>Tower built!</b> Press <b>Start wave</b> when you are ready.', '', '☕ <b>Tip:</b> tap a floating ☕ or 🏥 icon to activate real Redmond businesses for bonuses.'];
   let m = '';
@@ -469,7 +473,7 @@ function handleEvents(evs: SimEvent[]) {
   for (const e of evs) {
     switch (e.k) {
       case 'death': if (kills++ < 6) { popup(e.x, 6, e.z, `+$${e.reward}`); } sfx.play('kill'); break;
-      case 'leak': toast(`💥 Base hit! −${e.n} ❤️`, 'bad'); sfx.play('leak'); break;
+      case 'leak': { toast(`💥 Base hit! −${e.n} ❤️`, 'bad'); sfx.play('leak'); const h = $('hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); break; }
       case 'wave': { const w = sim.wave(e.index); toast(`🌊 Wave ${e.index + 1}${w.boss ? ' — BOSS!' : ''}`, ''); sfx.play('wave'); break; }
       case 'waveClear': toast(`✅ Wave ${e.index + 1} cleared +$${e.bonus}`, 'good'); sfx.play('coin'); break;
       case 'heal': popup(sim.level.base.x, 30, sim.level.base.z, `+${e.n} ❤️`, 'heal'); sfx.play('coin'); break;
@@ -487,7 +491,7 @@ function showEnd() {
   const def = LEVELS[S.levelIdx];
   const isBest = recordResult(save, def.id, sim.score, sim.stars, won, LEVELS.length);
   sfx.play(won ? 'win' : 'lose');
-  $('end-title').textContent = won ? '🎉 Redmond is safe!' : '💥 The base has fallen';
+  $('end-title').textContent = won ? '🎉 Redmond is safe!' : def.endless ? `💥 Survived ${sim.wavesCleared} wave${sim.wavesCleared === 1 ? '' : 's'}` : '💥 The base has fallen';
   $('end-stars').textContent = won ? '★'.repeat(sim.stars) + '☆'.repeat(3 - sim.stars) : '';
   $('end-stats').innerHTML = `<div><b>${def.name}</b></div><div>Waves cleared <b>${sim.wavesCleared}/${sim.totalWaves}</b> · Bots stopped <b>${sim.kills}</b></div><div>Score <b>${sim.score}</b>${isBest ? ' 🏆 new best!' : ` (best ${save.best[def.id]?.score ?? 0})`}</div>`;
   $('btn-next').classList.toggle('hidden', !(won && S.levelIdx + 1 < LEVELS.length));

@@ -22,7 +22,8 @@ export type SimEvent =
   | { k: 'wave'; index: number }
   | { k: 'waveClear'; index: number; bonus: number }
   | { k: 'heal'; n: number }
-  | { k: 'build'; id: number }
+  | { k: 'build'; id: number; x: number; z: number }
+  | { k: 'pop'; x: number; z: number; r: number; color: number }
   | { k: 'end'; won: boolean };
 
 interface Pending { at: number; x: number; z: number; r: number; dmg: number; tid: number; pierce: number }
@@ -69,7 +70,7 @@ export class Sim {
     this.recompute();
   }
 
-  get totalWaves() { return this.level.def.waves; }
+  get totalWaves() { return this.level.def.endless ? Infinity : this.level.def.waves; }
   wave(i: number): WaveDef {
     return (this.waveDefs[i] ??= generateWave(this.level.def, i, this.level.lanes.length));
   }
@@ -110,7 +111,7 @@ export class Sim {
     const t: Tower = { id: this.nextId++, type, level: 1, x, z, cd: 0.3, mode: 'first', spent: def.cost, aim: 0, rateMult: 1, rangeMult: 1, discount: 0, bountyMult: 1, kills: 0, cooldownFrac: 0 };
     this.towers.push(t);
     this.recompute();
-    this.emit({ k: 'build', id: t.id });
+    this.emit({ k: 'build', id: t.id, x, z });
     return { ok: true, tower: t };
   }
 
@@ -125,6 +126,7 @@ export class Sim {
     if (c === null) return { ok: false, reason: 'Max level' };
     if (this.money < c) return { ok: false, reason: `Need $${c}` };
     this.money -= c; t.spent += c; t.level++;
+    this.emit({ k: 'pop', x: t.x, z: t.z, r: 9, color: 0xfbbf24 });
     return { ok: true };
   }
   sellValue(t: Tower) { return Math.round(t.spent * 0.7); }
@@ -145,6 +147,7 @@ export class Sim {
     if (this.money < f.cost) return { ok: false, reason: `Need $${f.cost}` };
     this.money -= f.cost; f.active = true;
     if (f.kind === 'hospital') this.hospitalTimer = 0;
+    this.emit({ k: 'pop', x: f.x, z: f.z, r: f.radius || 40, color: FACILITIES[f.kind].color });
     this.recompute();
     return { ok: true };
   }

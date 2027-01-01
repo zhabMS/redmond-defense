@@ -144,3 +144,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   #banner { top: calc(var(--safe-t) + 52px); font-size: 13px; padding: 6px 12px; }
   #toasts { top: calc(var(--safe-t) + 52px); }
 }
+
+#hurt { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 120px 30px rgba(220,38,38,0); z-index: 5; }
+#hurt.on { animation: hurt .6s; }
+@keyframes hurt { 0% { box-shadow: inset 0 0 140px 40px rgba(220,38,38,0.65); } 100% { box-shadow: inset 0 0 140px 40px rgba(220,38,38,0); } }
+.stat.low { animation: lowlife 1s infinite; }
+@keyframes lowlife { 50% { background: #fecaca; } }

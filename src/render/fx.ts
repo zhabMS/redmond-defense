@@ -88,6 +88,16 @@ export class Fx {
           b.t = 0; b.dur = 0.35; b.x = e.x; b.z = e.z; b.y = e.air ? 12 : 2.5; b.r = e.type === 'boss' ? 9 : e.type === 'tank' ? 4.5 : 3; b.ring = false; b.color.set(e.type === 'boss' ? 0xc4b5fd : 0xfde68a);
           break;
         }
+        case 'build': {
+          const b = this.take(this.booms); if (!b) break;
+          b.t = 0; b.dur = 0.5; b.x = e.x; b.z = e.z; b.y = 0.8; b.r = 8; b.ring = true; b.color.set(0xffffff);
+          break;
+        }
+        case 'pop': {
+          const b = this.take(this.booms); if (!b) break;
+          b.t = 0; b.dur = 0.9; b.x = e.x; b.z = e.z; b.y = 0.9; b.r = e.r; b.ring = true; b.color.set(e.color);
+          break;
+        }
         case 'leak': {
           const b = this.take(this.booms); if (!b) break;
           b.t = 0; b.dur = 0.7; b.x = e.x; b.z = e.z; b.y = 3; b.r = 12; b.ring = true; b.color.set(0xf87171);

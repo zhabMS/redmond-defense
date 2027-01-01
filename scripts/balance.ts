@@ -24,7 +24,7 @@ for (const def of LEVELS) {
     const bot = new Bot(sim, skill, seed);
     const log: string[] = [];
     let lastW = 0;
-    while (!sim.over && sim.time < 3000) {
+    while (!sim.over && sim.time < 2400) {
       bot.step(SIM_DT);
       sim.update(SIM_DT);
       if (sim.wavesCleared !== lastW) {

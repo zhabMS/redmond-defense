@@ -6,6 +6,7 @@ export interface LevelDef {
   hpScale: number; rewardScale: number; budgetScale: number; seed: number;
   /** Extra cost to make facilities matter more/less. */
   facilityCostScale: number;
+  endless?: boolean;
 }
 
 export const LEVELS: LevelDef[] = [
@@ -26,5 +27,11 @@ export const LEVELS: LevelDef[] = [
     base: { x: -140, z: -557, name: 'Downtown Redmond' },
     spawns: [{ x: -124, z: -1213, name: 'North Gate' }, { x: -998, z: -1026, name: 'West Gate' }, { x: 1120, z: -197, name: 'East Gate' }, { x: 126, z: 506, name: 'South Gate' }],
     waves: 20, startMoney: 420, lives: 20, hpScale: 1.3, rewardScale: 1, budgetScale: 1.4, seed: 37, facilityCostScale: 1,
+  },
+  {
+    id: 4, name: 'Endless Rush', blurb: 'No finish line. Survive as many waves as you can around Redmond City Hall. Bosses every 10 waves.',
+    base: { x: -599, z: -682, name: 'Redmond City Hall' },
+    spawns: [{ x: -124, z: -1213, name: 'North Gate' }, { x: -998, z: -1026, name: 'West Gate' }, { x: 126, z: 506, name: 'South Gate' }],
+    waves: 9999, startMoney: 450, lives: 25, hpScale: 1.0, rewardScale: 1, budgetScale: 1.0, seed: 51, facilityCostScale: 1, endless: true,
   },
 ];
