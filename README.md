@@ -4,7 +4,12 @@ A 3D tower defense game played on the **real map of downtown Redmond, WA**. Rogu
 
 Runs in any modern desktop browser and on iPhone Safari (touch controls, capped pixel ratio, instanced and merged geometry).
 
-![gameplay](shots/e2e-desktop-4-combat.png)
+![Gameplay: towers on a real Redmond street](docs/combat.png)
+
+| | |
+| --- | --- |
+| ![Menu](docs/menu.png) | ![Facilities](docs/facility.png) |
+| ![Phone layout](docs/phone.png) | ![Win screen](docs/win.png) |
 
 ## Play
 
@@ -46,13 +51,14 @@ Several of the same kind stack with diminishing returns. Names on the map are th
 1. **City Hall Stand** (2 lanes, 12 waves): defend Redmond City Hall.
 2. **Town Center Siege** (3 lanes, 16 waves): defend Redmond Town Center.
 3. **Rush Hour** (4 lanes, 20 waves): the whole invasion arrives at once in the centre of downtown.
+4. **Endless Rush** (3 lanes, unlocked by beating level 3): survive as many waves as you can.
 
 Winning a level unlocks the next. Best score and stars per level are saved in `localStorage`.
 
 ### Towers and enemies
 
 Pulse Turret (cheap all-rounder), Mortar (splash, ground only, leads targets), Arc Coil (chain lightning), Railgun (long range, pierces armor and lines of enemies), Cryo Pylon (slows everything in range), Skyhook AA (triple damage vs drones).
-Enemies: Delivery Bot, Scooter Bot (fast), Armored Hauler (armor), Drone (flying), Mega Mainframe (boss on wave 10 and the final wave).
+Enemies: Delivery Bot, Scooter Bot (fast), Armored Hauler (armor), Drone (flying), Parcel Carrier (bursts into 3 bots), Mega Mainframe (boss on wave 10 and on the final wave).
 
 ## Map data
 

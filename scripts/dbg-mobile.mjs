@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
+const page = await ctx.newPage();
+await page.goto('http://localhost:4173/?level=1');
+await page.waitForTimeout(2500);
+await page.evaluate(() => { window.__game.view.flight = null; });
+const spot = await page.evaluate(() => { const g = window.__game; const sim = g.sim; const l = sim.level.lanes[1]; for (let d = 250; d < l.path.length; d += 7) { const p = l.path.at(d); for (const o of [13, -13]) if (sim.canPlace(p.x + o, p.z).ok) { g.view.snapCamera(p.x, p.z, 170, 0.4); return { x: p.x + o, z: p.z }; } } });
+await page.waitForTimeout(700);
+await page.locator('.card').nth(0).click();
+const px = await page.evaluate((s) => window.__game.view.project(s.x, 0, s.z), spot);
+console.log('spot', spot, 'px', px);
+await page.touchscreen.tap(px.x, px.y);
+await page.waitForTimeout(700);
+console.log(await page.evaluate(() => { const g = window.__game; const gh = g.view.ghost; return { ghost: g.S.ghost, pending: g.S.ghostPending, has: !!gh, vis: gh && gh.root.visible, pos: gh && gh.root.position.toArray(), scale: gh && gh.root.scale.toArray() }; }));
+await page.screenshot({ path: 'shots/dbg-mobile.png' });
+await browser.close();

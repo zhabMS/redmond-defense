@@ -66,6 +66,7 @@ export class GameView {
   private down: { x: number; y: number; t: number; id: number } | null = null;
   private flight: { from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number; fromD: number; toD: number } | null = null;
   autoOrbit = false;
+  private perfFrames = 0; private perfSum = 0; private perfStage = 0;
   onTap: ((t: TapInfo) => void) | null = null;
   onHover: ((p: { x: number; z: number } | null) => void) | null = null;
   private tmpV = new THREE.Vector3();
@@ -150,7 +151,7 @@ export class GameView {
       if (e.buttons) return;
       this.onHover(this.groundPoint(e.clientX, e.clientY));
     });
-    canvas.addEventListener('pointerleave', () => this.onHover?.(null));
+    canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') this.onHover?.(null); });
     canvas.addEventListener('wheel', () => { this.autoOrbit = false; }, { passive: true });
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -159,6 +160,21 @@ export class GameView {
   private emitTap(e: PointerEvent) {
     const p = this.groundPoint(e.clientX, e.clientY);
     if (p) this.onTap?.({ x: p.x, z: p.z, clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType });
+  }
+
+  /** Adaptive quality: if real frames are slow, drop shadows and then resolution (skipped under automation). */
+  perfTick(rawDt: number) {
+    if (navigator.webdriver || this.perfStage >= 2 || rawDt > 0.5) return;
+    this.perfSum += rawDt; this.perfFrames++;
+    if (this.perfFrames < 120) return;
+    const avg = this.perfSum / this.perfFrames;
+    this.perfFrames = 0; this.perfSum = 0;
+    if (avg > 0.034) {
+      this.perfStage++;
+      if (this.perfStage === 1) this.sun.castShadow = false;
+      else this.renderer.setPixelRatio(1);
+      this.resize();
+    } else this.perfStage = 2;
   }
 
   resize() {

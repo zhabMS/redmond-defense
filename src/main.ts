@@ -174,11 +174,13 @@ function callWave() {
 
 function clearBuild() {
   S.shop = null; S.ghost = null; view.setGhost(null); view.setBuildMode(false);
+  view.canvas.style.cursor = '';
 }
 function selectShop(t: TowerType | null) {
   S.selTower = null; S.selFac = null; S.hydrantArm = false;
   S.shop = S.shop === t ? null : t; S.ghost = null;
   view.setGhost(null); view.setBuildMode(!!S.shop); view.setSelection(null);
+  view.canvas.style.cursor = S.shop ? 'crosshair' : '';
   if (S.shop) sfx.play('build');
   renderShop(); renderPanel(); syncSpeed();
 }
@@ -352,7 +354,7 @@ function renderPanel() {
   if (S.shop) {
     const d = TOWERS[S.shop]; const st = towerStats(d, 1);
     const touch = view.mobile;
-    html = `<h3>${d.icon} ${d.name} <span style="margin-left:auto;color:var(--good)">$${d.cost}</span></h3><div class="sub">${d.tagline}. ${d.detail}</div>
+    html = `<h3>${d.icon} ${d.name} <span style="margin-left:auto;color:var(--good)">$${d.cost}</span></h3><div class="sub desc">${d.tagline}. ${d.detail}</div>
       <div class="grid"><span>Damage <b>${Math.round(st.dmg)}</b></span><span>Rate <b>${st.rate.toFixed(1)}/s</b></span><span>Range <b>${Math.round(st.range)}m</b></span></div>
       <div class="hint">${touch ? (S.ghost && S.ghostPending ? 'Tap the preview again (or press Build) to place it.' : 'Tap the glowing teal ground to preview a spot.') : 'Click the glowing teal ground to build. Esc to cancel.'}</div>`;
     if (S.ghost) {
@@ -519,7 +521,9 @@ let acc = 0;
 let uiTimer = 0;
 function loop(now: number) {
   requestAnimationFrame(loop);
-  let dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const raw = (now - last) / 1000;
+  let dt = Math.min(0.1, raw); last = now;
+  if (!S.inMenu && !S.paused) view.perfTick(raw);
   const sim = S.sim;
   let events: SimEvent[] = [];
   if (sim && !S.inMenu && !S.paused) {
