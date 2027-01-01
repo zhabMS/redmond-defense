@@ -139,6 +139,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   #bottom { right: 270px; }
   #side { position: fixed; right: calc(var(--safe-r) + 8px); bottom: calc(var(--safe-b) + 8px); }
   #panel { max-width: 360px; min-width: 0; width: auto; padding: 6px 10px; }
+  #panel .desc { display: none; }
   #panel .row { margin-top: 4px; } #panel .row button { height: 32px; } #panel .grid { margin: 2px 0; } #panel .sub { margin-bottom: 2px; }
   #panel.idle { display: none; }
   .card { width: 70px; padding: 3px; } .card .ic { font-size: 20px; }

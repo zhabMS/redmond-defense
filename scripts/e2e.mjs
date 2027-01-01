@@ -80,6 +80,29 @@ async function run() {
       if (await act.count()) { await act.click(); await page.waitForTimeout(400); check(await page.evaluate((id) => window.__game.sim.facilities.find((f) => f.id === id).active, fac.id), `${tag}: facility activates`); }
       await page.screenshot({ path: `shots/e2e-${tag}-6-active.png` });
       if (!mobile) {
+        // tower panel: upgrade, retarget, sell
+        const tw = await page.evaluate(() => { const g = window.__game; const t = g.sim.towers[0]; g.view.snapCamera(t.x, t.z, 140, 0.4); g.sim.money += 500; return { x: t.x, z: t.z, id: t.id }; });
+        await page.waitForTimeout(600);
+        const tp = await page.evaluate((t) => window.__game.view.project(t.x, 4, t.z), tw);
+        await page.mouse.click(tp.x, tp.y);
+        await page.waitForTimeout(400);
+        check((await page.locator('#panel').innerText()).includes('Upgrade'), `${tag}: clicking a tower opens its panel`);
+        await page.locator('#b-up').click(); await page.waitForTimeout(300);
+        check(await page.evaluate((id) => window.__game.sim.towers.find((t) => t.id === id).level === 2, tw.id), `${tag}: upgrade button levels the tower up`);
+        await page.locator('#b-mode').click(); await page.waitForTimeout(200);
+        check(await page.evaluate((id) => window.__game.sim.towers.find((t) => t.id === id).mode !== 'first', tw.id), `${tag}: targeting mode cycles`);
+        await page.screenshot({ path: `shots/e2e-${tag}-5b-tower.png` });
+        const n0 = await page.evaluate(() => window.__game.sim.towers.length);
+        await page.locator('#b-sell').click(); await page.waitForTimeout(300);
+        check(await page.evaluate((n) => window.__game.sim.towers.length === n - 1, n0), `${tag}: sell removes the tower`);
+        // fire station: activate and use the hydrant blast
+        const fs = await page.evaluate(() => { const g = window.__game; const f = g.sim.facilities.find((q) => q.kind === 'fire'); g.sim.money += 400; g.view.snapCamera(f.x, f.z, 200, 0.4); return f.id; });
+        await page.evaluate((id) => window.__game.sim.activate(id), fs);
+        await page.waitForTimeout(600);
+        check(await page.locator('#btn-hydrant').isVisible(), `${tag}: fire station unlocks the Hydrant Blast button`);
+        await page.locator('#btn-hydrant').click();
+        await page.mouse.click(640, 400); await page.waitForTimeout(300);
+        check(await page.evaluate(() => window.__game.sim.hydrantCd > 30), `${tag}: hydrant blast fires and goes on cooldown`);
         // fast-forward a full scripted playthrough of level 1, then verify the win screen and saved progress
         await page.evaluate(() => { const g = window.__game; g.startedAt = 0; g.start(0); const bot = new g.Bot(g.sim, 1, 5); g.S.bot = null; g.S.speed = 1; g.sim.recordEvents = true; let n = 0; while (!g.sim.over && n++ < 40000) { bot.step(g.SIM_DT); g.sim.update(g.SIM_DT); g.sim.events.length = 0; } g.S.ended = true; g.S.endTimer = 0.05; });
         check(await waitFor(async () => page.evaluate(() => !document.getElementById('end').classList.contains('hidden')), 20000), `${tag}: end screen appears`);
