@@ -2,8 +2,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main, master]
-  schedule:
-    - cron: '17 * * * *' # safety net: redeploys main hourly in case a push event is missed
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read

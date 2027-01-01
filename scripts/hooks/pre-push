@@ -1,0 +1,9 @@
+#!/bin/sh
+# Installed via `npm run hooks`. GitHub does not start the Pages workflow from push events on this repo,
+# so after any push that updates main we dispatch it ourselves (in the background, once the push has landed).
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    (sleep 8; gh workflow run pages.yml --repo zhabMS/redmond-defense --ref main >/dev/null 2>&1) &
+  fi
+done
+exit 0

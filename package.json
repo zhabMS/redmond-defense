@@ -13,7 +13,8 @@
     "bake": "node scripts/bake-osm.mjs",
     "balance": "tsx scripts/balance.ts",
     "e2e": "node scripts/e2e.mjs",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "hooks": "git config core.hooksPath scripts/hooks"
   },
   "dependencies": {
     "three": "0.170.0"

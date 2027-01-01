@@ -6,6 +6,7 @@ const sh = (c) => execSync(c, { stdio: ['ignore', 'pipe', 'inherit'] }).toString
 const rev = sh('git rev-parse --short HEAD');
 console.log('pushing', rev);
 sh('git push origin HEAD:main');
+// the pre-push hook (npm run hooks) also dispatches; a second dispatch is harmless (the workflow cancels the older run)
 sh(`gh workflow run pages.yml --repo ${REPO} --ref main`);
 await new Promise((r) => setTimeout(r, 6000));
 const runId = sh(`gh run list --repo ${REPO} --workflow pages.yml --limit 1 --json databaseId --jq ".[0].databaseId"`);
