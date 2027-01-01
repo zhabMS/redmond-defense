@@ -29,6 +29,7 @@ interface Pending { at: number; x: number; z: number; r: number; dmg: number; ti
 export type Phase = 'ready' | 'running' | 'won' | 'lost';
 
 export const SIM_DT = 0.05;
+export const MAX_LANE_DIST = 90;
 
 export class Sim {
   phase: Phase = 'ready';
@@ -95,7 +96,7 @@ export class Sim {
     for (const t of this.towers) if ((t.x - x) ** 2 + (t.z - z) ** 2 < 6.5 * 6.5) return { ok: false, reason: 'Too close to another tower' };
     if (Math.hypot(x - this.level.base.x, z - this.level.base.z) < 10) return { ok: false, reason: 'Too close to the base' };
     for (const l of this.level.lanes) if (Math.hypot(x - l.spawn.x, z - l.spawn.z) < 25) return { ok: false, reason: 'Too close to a spawn portal' };
-    if (distToLanes(this.level, x, z) > 110) return { ok: false, reason: 'Too far from any enemy lane' };
+    if (distToLanes(this.level, x, z) > MAX_LANE_DIST) return { ok: false, reason: 'Too far from any enemy lane' };
     return { ok: true };
   }
 

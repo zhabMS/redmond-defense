@@ -84,3 +84,15 @@ export function distToLanes(level: Level, x: number, z: number): number {
   return Math.sqrt(best);
 }
 export { dist, DRIVABLE };
+
+/** Facilities worth showing for a level: radius effects must reach a lane, global effects just need to be in the neighbourhood. */
+export function relevantFacilities(map: MapRaw, level: Level): import('./types').FacilityRaw[] {
+  return map.facilities.filter((f) => {
+    if (f.k === 'townhall') return false;
+    const d = distToLanes(level, f.x, f.z);
+    const rad = ({ cafe: 55, school: 60, library: 60, police: 85, food: 45 } as Record<string, number>)[f.k];
+    if (rad) return d <= rad + (f.k === 'food' ? 10 : 60);
+    if (f.k === 'hospital' || f.k === 'fire') return d <= 450;
+    return d <= 260; // market, bank, clinic
+  });
+}

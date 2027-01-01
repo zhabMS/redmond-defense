@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#cfe6f7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Redmond Defense: a 3D tower defense game played on the real OpenStreetMap of Redmond, WA." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%99%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <title>Redmond Defense</title>
+</head>
+<body>
+  <canvas id="game" tabindex="0"></canvas>
+
+  <div id="labels"></div>
+  <div id="popups"></div>
+
+  <div id="hud" class="hidden">
+    <div id="topbar">
+      <button id="btn-menu" class="icon-btn" aria-label="Menu" title="Menu">☰</button>
+      <div class="stat wide" id="lvl-name"></div>
+      <div class="stat" id="stat-wave" title="Wave">🌊 <b>0/0</b></div>
+      <div class="stat" id="stat-lives" title="Base health">❤️ <b>20</b></div>
+      <div class="stat" id="stat-money" title="Money">💵 <b>0</b><small id="stat-income"></small></div>
+      <div class="spacer"></div>
+      <button id="btn-speed" class="pill" title="Game speed (F)">▶ 1×</button>
+      <button id="btn-pause" class="icon-btn" title="Pause (Space)">⏸</button>
+      <button id="btn-sound" class="icon-btn" title="Sound">🔊</button>
+    </div>
+
+    <div id="side">
+      <button id="btn-hydrant" class="hidden" title="Hydrant Blast">🚒<span>Blast</span><i></i></button>
+      <div id="wave-card">
+        <div id="wave-preview"></div>
+        <div class="wave-actions">
+          <button id="btn-wave" class="primary">▶ Start wave 1</button>
+          <button id="btn-auto" class="pill" title="Automatically start the next wave">Auto</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="bottom">
+      <div id="panel"></div>
+      <div id="shop"></div>
+    </div>
+    <div id="toasts"></div>
+    <div id="banner" class="hidden"></div>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="menu-card">
+      <div class="logo">🏙️ Redmond <span>Defense</span></div>
+      <p class="tagline">Rogue delivery bots are swarming the streets of real Redmond, WA. Build towers, wake up local businesses and protect the city.</p>
+      <div id="levels"></div>
+      <div class="menu-actions">
+        <button id="btn-help" class="pill">How to play</button>
+        <button id="btn-resume" class="pill hidden">Resume game</button>
+      </div>
+      <div class="menu-foot">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+    </div>
+  </div>
+
+  <div id="help" class="overlay hidden">
+    <div class="menu-card help-card">
+      <h2>How to play</h2>
+      <ul>
+        <li><b>Defend the base.</b> Enemies follow the glowing <b>lanes</b> along real roads. Drones ignore roads and fly the dashed straight lines. Each one that reaches the base costs lives.</li>
+        <li><b>Build towers.</b> Pick one in the bar, then tap the <b>teal glowing ground</b> beside the roads. Tap a tower to upgrade, sell or change its targeting.</li>
+        <li><b>Wake up real businesses.</b> Tap a floating facility icon and pay to activate it. Coffee shops speed up towers nearby, police slow enemies, libraries and schools make upgrades cheaper, supermarkets and banks pay you, the hospital and clinics heal the base, and the fire station unlocks a Hydrant Blast.</li>
+        <li><b>Camera:</b> drag to pan, scroll / pinch to zoom, right-drag or two fingers to rotate.</li>
+        <li><b>Keys:</b> 1-6 pick a tower, Space pause, N next wave, F speed, Esc cancel.</li>
+      </ul>
+      <div class="menu-actions"><button id="btn-help-close" class="primary">Got it</button></div>
+    </div>
+  </div>
+
+  <div id="end" class="overlay hidden">
+    <div class="menu-card end-card">
+      <div id="end-title"></div>
+      <div id="end-stars"></div>
+      <div id="end-stats"></div>
+      <div class="menu-actions">
+        <button id="btn-retry" class="pill">Retry</button>
+        <button id="btn-next" class="primary hidden">Next level ▶</button>
+        <button id="btn-end-menu" class="pill">Levels</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading" class="overlay"><div class="menu-card"><div class="logo">🏙️ Redmond <span>Defense</span></div><p id="loading-msg">Loading the map…</p><div class="bar"><i></i></div></div></div>
+  <a id="attrib" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
