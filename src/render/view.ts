@@ -359,6 +359,7 @@ export class GameView {
         (fv.sprite.material as THREE.SpriteMaterial).needsUpdate = true;
       }
       const pr = 0.5 + 0.5 * Math.sin(this.pulse * 2.4 + f.x);
+      fv.ring.visible = fv.disc.visible = !!(f.active && f.radius);
       (fv.ring.material as THREE.MeshBasicMaterial).opacity = f.active && f.radius ? 0.35 + 0.3 * pr : 0;
       (fv.disc.material as THREE.MeshBasicMaterial).opacity = f.active && f.radius ? 0.06 + 0.04 * pr : 0;
       (fv.pole.material as THREE.MeshBasicMaterial).opacity = f.active ? 0.9 : 0.45;

@@ -201,17 +201,17 @@ function buildTrees(map: MapRaw): THREE.InstancedMesh | null {
     if (a.k === 'water' || a.k === 'pitch') continue;
     const area = polyArea(a.p);
     if (area < 300) continue;
-    const spacing = a.k === 'wood' ? 9 : a.k === 'park' ? 17 : 34;
+    const spacing = a.k === 'wood' ? 15 : a.k === 'park' ? 24 : 40;
     const [x0, z0, x1, z1] = polyBounds(a.p);
     let count = 0;
-    for (let x = x0; x <= x1 && count < 900; x += spacing) for (let z = z0; z <= z1 && count < 900; z += spacing) {
+    for (let x = x0; x <= x1 && count < 260; x += spacing) for (let z = z0; z <= z1 && count < 260; z += spacing) {
       const px = x + (r() - 0.5) * spacing * 0.8, pz = z + (r() - 0.5) * spacing * 0.8;
       if (pointInPoly(px, pz, a.p)) { spots.push({ x: px, z: pz, s: 0.7 + r() * 0.8, tone: r() }); count++; }
     }
   }
   if (!spots.length) return null;
-  const trunk = new THREE.CylinderGeometry(0.35, 0.5, 2.2, 5); trunk.translate(0, 1.1, 0);
-  const crown = new THREE.ConeGeometry(2.6, 6.2, 6); crown.translate(0, 5, 0);
+  const trunk = new THREE.CylinderGeometry(0.35, 0.5, 2.2, 4, 1, true); trunk.translate(0, 1.1, 0);
+  const crown = new THREE.ConeGeometry(2.8, 6.4, 5, 1, true); crown.translate(0, 5, 0);
   const paint = (g: THREE.BufferGeometry, c: THREE.Color) => { const n = g.attributes.position.count; const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
   const merged = mergeGeometries([paint(trunk.toNonIndexed(), hex('#7a5c3e')), paint(crown.toNonIndexed(), hex('#5fa35a'))])!;
   const mesh = new THREE.InstancedMesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true }), spots.length);
