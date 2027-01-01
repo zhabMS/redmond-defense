@@ -124,8 +124,11 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 @media (max-width: 720px) {
   .stat { padding: 6px 8px; font-size: 14px; } .stat.wide { display: none; }
+  #btn-sound { display: none; }
+  #banner { top: calc(var(--safe-t) + 60px); font-size: 13.5px; padding: 8px 12px; max-width: 86vw; }
   #topbar { gap: 4px; }
-  .icon-btn, .pill { min-width: 36px; height: 36px; padding: 0 8px; }
+  .icon-btn, .pill { min-width: 44px; height: 44px; padding: 0 8px; }
+  .stat { height: 44px; display: flex; align-items: center; }
   #btn-speed { padding: 0 9px; font-size: 14px; }
   #panel { max-width: calc(100vw - 16px); min-width: 0; width: calc(100vw - 16px); }
   #panel.idle { display: none; }
@@ -133,11 +136,24 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .logo { font-size: 28px; }
   #bottom { bottom: calc(var(--safe-b) + 20px); }
   .menu-card { padding: 16px; }
-  #wave-card { max-width: calc(100vw - 16px); }
+  #side { align-self: stretch; align-items: stretch; }
+  #side #btn-hydrant { align-self: flex-end; }
+  #wave-card { max-width: none; flex-direction: row; align-items: center; gap: 8px; padding: 6px; }
+  #wave-preview { flex: 1; min-width: 0; flex-wrap: nowrap; overflow: hidden; font-size: 12.5px; }
+  .wave-actions { flex: 0 0 auto; }
+  .wave-actions .primary { height: 44px; padding: 0 14px; white-space: nowrap; }
+  #panel .row button { min-height: 44px; }
+  #panel .x { width: 44px; height: 44px; top: 0; right: 0; }
+  .card { min-height: 64px; }
+  #btn-auto { height: 44px; }
+}
+@media (pointer: coarse) {
+  #panel .row button { min-height: 44px; } #panel .x { width: 44px; height: 44px; top: 0; right: 0; }
+  .icon-btn, .pill { min-height: 44px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   #bottom { right: 270px; }
-  #side { position: fixed; right: calc(var(--safe-r) + 8px); bottom: calc(var(--safe-b) + 8px); }
+  #side { position: fixed; right: calc(var(--safe-r) + 8px); bottom: calc(var(--safe-b) + 22px); }
   #panel { max-width: 360px; min-width: 0; width: auto; padding: 6px 10px; }
   #panel .desc { display: none; }
   #panel .row { margin-top: 4px; } #panel .row button { height: 32px; } #panel .grid { margin: 2px 0; } #panel .sub { margin-bottom: 2px; }

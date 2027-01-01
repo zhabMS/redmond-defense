@@ -204,13 +204,33 @@ export class GameView {
     this.flight = { from: this.controls.target.clone(), to, t: 0, dur: 0.9, fromD: this.camera.position.distanceTo(this.controls.target), toD: dist ?? this.camera.position.distanceTo(this.controls.target) };
     this.autoOrbit = false;
   }
-  /** Frame a set of points. */
+  /** Frame a set of points: pick the view angle and distance that fit them all (portrait phones get a rotated, taller fit that clears the HUD). */
   frame(points: { x: number; z: number }[]) {
-    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-    for (const p of points) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
-    const span = Math.max(x1 - x0, z1 - z0, 200);
-    const asp = this.camera.aspect;
-    this.flyTo((x0 + x1) / 2, (z0 + z1) / 2, Math.min(1100, (span * 0.8 + 160) * (asp < 1 ? 1 / Math.pow(asp, 0.75) : 1)));
+    let cx = 0, cz = 0;
+    for (const p of points) { cx += p.x; cz += p.z; }
+    cx /= points.length; cz /= points.length;
+    const portrait = this.camera.aspect < 0.9;
+    const v = new THREE.Vector3();
+    let best = { az: 0.3, d: Infinity, s: Infinity };
+    const fits = (az: number, d: number) => {
+      this.snapCamera(cx, cz, d, az);
+      this.camera.updateMatrixWorld(true);
+      for (const p of points) {
+        v.set(p.x, 0, p.z).project(this.camera);
+        if (Math.abs(v.x) > 0.82 || v.y > 0.74 || v.y < (portrait ? -0.42 : -0.6)) return false;
+      }
+      return true;
+    };
+    for (let k = 0; k < 16; k++) {
+      const az = (k / 16) * Math.PI * 2;
+      let lo = 150, hi = this.camDistMax;
+      if (!fits(az, hi)) continue;
+      for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (fits(az, mid)) hi = mid; else lo = mid; }
+      const score = hi * (1 + 0.1 * Math.abs(Math.atan2(Math.sin(az), Math.cos(az))));
+      if (score < best.s) best = { az, d: hi, s: score };
+    }
+    const d = Math.min(this.camDistMax, (Number.isFinite(best.d) ? best.d : 900) * 1.06);
+    this.snapCamera(cx, cz, Math.max(d, 260), best.az);
   }
   snapCamera(x: number, z: number, dist: number, azimuth = 0) {
     this.flight = null;

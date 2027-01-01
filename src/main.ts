@@ -71,8 +71,8 @@ function startLevel(idx: number) {
   view.setLevel(sim);
   view.setBuildMode(false);
   view.setGhost(null); view.setSelection(null);
-  const pts = [level.base, ...level.lanes.map((l) => l.spawn)];
-  view.snapCamera(level.base.x, level.base.z, 420, 0.3);
+  // frame the base and the last ~450 m of every lane (far spawns stay off-screen; the player can pan out)
+  const pts = [level.base, ...level.lanes.map((l) => l.path.at(Math.max(0, l.path.length - 450)))];
   view.frame(pts);
   view.autoOrbit = false;
   for (const el of labelEls.values()) el.remove();
@@ -121,6 +121,7 @@ function setupUi() {
   $('btn-help-close').onclick = () => $('help').classList.add('hidden');
   $('btn-speed').onclick = () => { S.speed = S.speed >= 4 ? 1 : S.speed * 2; syncSpeed(); };
   $('btn-pause').onclick = togglePause;
+  $('btn-sound2').onclick = () => $('btn-sound').click();
   $('btn-sound').onclick = () => { sfx.muted = !sfx.muted; save.muted = sfx.muted; writeSave(save); sfx.unlock(); syncSpeed(); };
   $('btn-wave').onclick = () => { sfx.unlock(); callWave(); };
   $('btn-auto').onclick = () => { S.auto = !S.auto; syncSpeed(); };
@@ -145,6 +146,7 @@ function syncSpeed() {
   $('btn-speed').classList.toggle('on', S.speed > 1);
   $('btn-pause').textContent = S.paused ? '▶' : '⏸';
   $('btn-sound').textContent = sfx.muted ? '🔇' : '🔊';
+  $('btn-sound2').textContent = sfx.muted ? '🔇 Sound off' : '🔊 Sound on';
   $('btn-auto').classList.toggle('on', S.auto);
   $('btn-hydrant').classList.toggle('armed', S.hydrantArm);
 }
