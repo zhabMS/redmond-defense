@@ -221,10 +221,16 @@ function rangeMultAt(x: number, z: number) {
   return 1 + m;
 }
 
-function nearestFacility(gx: number, gz: number, cx: number, cy: number, groundR: number): Facility | null {
+function nearestFacility(gx: number, gz: number, cx: number, cy: number, groundR: number, screenOnly = false): Facility | null {
   const sim = S.sim; if (!sim) return null;
   let best: Facility | null = null, bd = Infinity;
   for (const f of sim.facilities) {
+    if (screenOnly) {
+      const sp = view.project(f.x, 30, f.z);
+      const sd = Math.hypot(sp.x - cx, sp.y - cy);
+      if (sd < (view.mobile ? 26 : 22) && sd < bd) { bd = sd; best = f; }
+      continue;
+    }
     let d = Math.hypot(f.x - gx, f.z - gz);
     if (d > groundR * 2.2 && cx < 0) continue;
     if (cx >= 0) {
@@ -256,6 +262,8 @@ function onTap(t: { x: number; z: number; clientX: number; clientY: number; poin
   }
   const fac = nearestFacility(t.x, t.z, t.clientX, t.clientY, 15);
   if (S.shop) {
+    const iconHit = nearestFacility(t.x, t.z, t.clientX, t.clientY, 0.001, true);
+    if (iconHit) { selectFac(iconHit.id); sfx.play('build'); return; }
     if (fac && !touch && !sim.canPlace(snap(t.x), snap(t.z)).ok) { selectFac(fac.id); return; }
     const x = snap(t.x), z = snap(t.z);
     if (touch) {
@@ -283,7 +291,7 @@ function placeAt(x: number, z: number) {
   sfx.play('build');
   S.ghostPending = false;
   if (S.tut < 2) S.tut = 2;
-  if (sim.money < TOWERS[type].cost) { clearBuild(); selectTower(r.tower!.id); } else { S.ghost = null; view.setGhost(null); renderPanel(); }
+  if (sim.money < TOWERS[type].cost || view.mobile) { clearBuild(); selectTower(r.tower!.id); } else { S.ghost = null; view.setGhost(null); renderPanel(); }
   renderShop();
 }
 

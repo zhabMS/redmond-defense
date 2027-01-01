@@ -19,7 +19,7 @@ export class Bot {
     const lv = sim.level;
     for (const l of lv.lanes) {
       for (let d = 0; d < l.path.length; d += 6) { const p = l.path.at(d); this.pts.push({ x: p.x, z: p.z, w: 1 + 0.6 * (d / l.path.length), cov: 0, air: false }); }
-      for (let d = 0; d < l.air.length; d += 6) { const p = l.air.at(d); this.pts.push({ x: p.x, z: p.z, w: 0.35 + 0.5 * (d / l.air.length), cov: 0, air: true }); }
+      for (let d = 0; d < l.air.length; d += 6) { const p = l.air.at(d); this.pts.push({ x: p.x, z: p.z, w: 0.5 + 0.9 * (d / l.air.length), cov: 0, air: true }); }
     }
     const xs = this.pts.map((p) => p.x), zs = this.pts.map((p) => p.z);
     const x0 = Math.min(...xs) - 70, x1 = Math.max(...xs) + 70, z0 = Math.min(...zs) - 70, z1 = Math.max(...zs) + 70;
@@ -87,6 +87,7 @@ export class Bot {
 
   private spend() {
     const sim = this.sim;
+    const nw = sim.nextWave();
     // facilities first if they are good value
     for (const f of sim.facilities) {
       if (f.active || sim.money < f.cost + 20) continue;
@@ -113,6 +114,12 @@ export class Bot {
       const d = ratios[t] - this.count(t) / total;
       if (d > bd) { bd = d; pick = t; }
     }
+    const nextDrones = nw?.summary.drone ?? 0;
+    const needFlak = nextDrones > 0 ? Math.ceil(nextDrones / 5) : 0;
+    if (this.count('flak') < needFlak && sim.wavesStarted >= 1) pick = 'flak';
+    const w1 = sim.wavesStarted < sim.totalWaves - 1 ? sim.wave(sim.wavesStarted + 1) : null;
+    const bossSoon = !!(nw?.boss || w1?.boss);
+    if (bossSoon && this.count('rail') < 2 + Math.floor(sim.wavesStarted / 7) && sim.towers.length >= 6) pick = 'rail';
     if (sim.towers.length < 3) pick = 'pulse';
     const want = TOWERS[pick].cost;
     // upgrade when rich or when towers are many

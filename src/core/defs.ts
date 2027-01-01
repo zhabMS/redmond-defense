@@ -71,7 +71,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   scooter: { id: 'scooter', name: 'Scooter Bot', icon: '🛴', hp: 26, speed: 19, armor: 0, reward: 7, leak: 1, air: false, threat: 9, size: 0.9, slowResist: 0, desc: 'Fast and fragile.' },
   tank: { id: 'tank', name: 'Armored Hauler', icon: '🚛', hp: 200, speed: 6.5, armor: 5, reward: 16, leak: 2, air: false, threat: 42, size: 1.5, slowResist: 0.2, desc: 'Slow, heavy armor. Weak shots barely scratch it.' },
   drone: { id: 'drone', name: 'Drone', icon: '🛸', hp: 58, speed: 13, armor: 0, reward: 9, leak: 1, air: true, threat: 22, size: 1, slowResist: 0, desc: 'Flies straight to the base over rooftops. Needs anti-air.' },
-  boss: { id: 'boss', name: 'Mega Mainframe', icon: '👾', hp: 1500, speed: 5.2, armor: 8, reward: 140, leak: 10, air: false, threat: 420, size: 3, slowResist: 0.5, desc: 'Boss. Huge, armored and resistant to slows.' },
+  boss: { id: 'boss', name: 'Mega Mainframe', icon: '👾', hp: 1100, speed: 5.2, armor: 8, reward: 140, leak: 8, air: false, threat: 420, size: 3, slowResist: 0.5, desc: 'Boss. Huge, armored and resistant to slows.' },
 };
 
 export interface FacilityDef {
