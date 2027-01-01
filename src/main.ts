@@ -104,7 +104,12 @@ function renderLevels() {
     const el = document.createElement('button');
     el.className = 'lvl' + (locked ? ' locked' : '');
     el.innerHTML = `<span class="num">${d.id}</span><h4>${d.name}</h4><p>${d.blurb}</p><div class="meta"><span>${d.spawns.length} lanes · ${d.endless ? 'endless' : d.waves + ' waves'}</span><span class="stars">${locked ? '🔒' : '★'.repeat(b?.stars ?? 0) + '☆'.repeat(3 - (b?.stars ?? 0))}</span></div><div class="meta"><span>${b ? 'Best ' + b.score : locked ? 'Win the previous level' : 'Not played yet'}</span></div>`;
-    el.onclick = () => { if (!locked) { sfx.unlock(); startLevel(i); } };
+    el.onclick = () => {
+      if (locked) return;
+      const inGame = S.sim && !S.ended && !$('hud').classList.contains('hidden') && S.sim.wavesStarted > 0;
+      if (inGame && !confirm('Abandon the current game and start this level?')) return;
+      sfx.unlock(); startLevel(i);
+    };
     box.appendChild(el);
   });
 }
@@ -263,6 +268,7 @@ function onTap(t: { x: number; z: number; clientX: number; clientY: number; poin
   }
   const fac = nearestFacility(t.x, t.z, t.clientX, t.clientY, 15);
   if (S.shop) {
+    if (tower && td < 4.5) { selectTower(tower.id); return; }
     const iconHit = nearestFacility(t.x, t.z, t.clientX, t.clientY, 0.001, true);
     if (iconHit) { selectFac(iconHit.id); sfx.play('build'); return; }
     if (fac && !touch && !sim.canPlace(snap(t.x), snap(t.z)).ok) { selectFac(fac.id); return; }
@@ -342,6 +348,7 @@ function renderPanel() {
   const sim = S.sim; const el = $('panel');
   if (!sim) return;
   let html = '';
+  const closeBtn = '<button id="b-close" class="x" aria-label="Close">✕</button>';
   if (S.shop) {
     const d = TOWERS[S.shop]; const st = towerStats(d, 1);
     const touch = view.mobile;
@@ -361,19 +368,19 @@ function renderPanel() {
     const up = sim.upgradeCostOf(t);
     const nextSt = t.level < MAX_TOWER_LEVEL ? towerStats(d, t.level + 1) : null;
     const dm = t.type === 'frost' ? `Slow <b>${Math.round(st.slow * 100)}%</b>` : `Damage <b>${Math.round(st.dmg)}</b>${nextSt ? ` <small style="color:var(--good)">→${Math.round(nextSt.dmg)}</small>` : ''}`;
-    html = `<h3>${d.icon} ${d.name} <span style="color:var(--gold)">${stars(t.level)}</span></h3>
+    html = `${closeBtn}<h3>${d.icon} ${d.name} <span style="color:var(--gold)">${stars(t.level)}</span></h3>
       <div class="grid"><span>${dm}</span><span>Rate <b data-dyn>${(st.rate * t.rateMult).toFixed(1)}/s</b></span><span>Range <b>${Math.round(st.range * t.rangeMult)}m</b></span></div>
       <div class="sub">Kills <b data-dyn>${t.kills}</b>${t.discount ? ` · upgrades ${Math.round(t.discount * 100)}% off` : ''}</div>${boostLines(t)}
       <div class="row"><button class="buy" id="b-up" ${up === null || sim.money < up ? 'disabled' : ''}>${up === null ? 'Max level' : `Upgrade $${up}`}</button>
-      <button id="b-mode">🎯 ${MODE_NAME[t.mode]}</button><button class="sell" id="b-sell">Sell +$${sim.sellValue(t)}</button><button id="b-close">✕</button></div>`;
+      <button id="b-mode">🎯 ${MODE_NAME[t.mode]}</button><button class="sell" id="b-sell">Sell +$${sim.sellValue(t)}</button></div>`;
   } else if (S.selFac) {
     const f = sim.facilities.find((q) => q.id === S.selFac);
     if (!f) { S.selFac = null; return renderPanel(); }
     const d = FACILITIES[f.kind];
     const inRange = f.radius ? sim.towers.filter((t) => Math.hypot(t.x - f.x, t.z - f.z) <= f.radius).length : 0;
-    html = `<h3>${d.icon} ${f.name}</h3><div class="sub">${d.label} · <b>${d.title}</b>: ${d.blurb}</div>
+    html = `${closeBtn}<h3>${d.icon} ${f.name}</h3><div class="sub">${d.label} · <b>${d.title}</b>: ${d.blurb}</div>
       <div class="hint">${f.radius ? `Radius ${f.radius}m · ${inRange} tower${inRange === 1 ? '' : 's'} in range` : 'Global effect, no range limit.'}</div>
-      <div class="row">${f.active ? `<button disabled>✓ Active</button>` : `<button class="buy" id="b-act" ${sim.money < f.cost ? 'disabled' : ''}>Activate $${f.cost}</button>`}<button id="b-close">✕</button></div>`;
+      <div class="row">${f.active ? `<button disabled>✓ Active</button>` : `<button class="buy" id="b-act" ${sim.money < f.cost ? 'disabled' : ''}>Activate $${f.cost}</button>`}</div>`;
   } else {
     const n = sim.towers.length;
     const hint = n === 0 ? 'Pick a tower below, then build beside the road.' : 'Tap a tower to upgrade it, or a floating icon ☕🏥🚓 to activate a local business.';

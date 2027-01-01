@@ -9,7 +9,7 @@ export interface Tower {
 }
 export interface Enemy {
   id: number; type: EnemyType; def: EnemyDef; hp: number; maxHp: number; armor: number; lane: number; wave: number; dist: number; len: number;
-  x: number; z: number; heading: number; slow: number; slowT: number; alive: boolean; air: boolean; reward: number; flash: number;
+  x: number; z: number; heading: number; slow: number; slowT: number; alive: boolean; air: boolean; reward: number; flash: number; hpMult: number;
 }
 export interface Facility { raw: FacilityRaw; kind: FacilityKind; id: string; name: string; x: number; z: number; cost: number; radius: number; active: boolean }
 
@@ -259,15 +259,17 @@ export class Sim {
     this.emit({ k: 'heal', n });
   }
 
-  private spawn(type: EnemyType, lane: number, wave: number, hpMult: number) {
+  private spawn(type: EnemyType, lane: number, wave: number, hpMult: number, dist = 0): Enemy {
     const def = ENEMIES[type];
     const l = this.level.lanes[lane];
     const path = def.air ? l.air : l.path;
     const hp = def.hp * hpMult;
-    this.enemies.push({
-      id: this.nextId++, type, def, hp, maxHp: hp, armor: def.armor, lane, wave, dist: 0, len: path.length, x: l.spawn.x, z: l.spawn.z, heading: 0,
-      slow: 0, slowT: 0, alive: true, air: def.air, reward: def.reward * this.level.def.rewardScale * (1 + 0.03 * wave), flash: 0,
-    });
+    const en: Enemy = {
+      id: this.nextId++, type, def, hp, maxHp: hp, armor: def.armor, lane, wave, dist, len: path.length, x: l.spawn.x, z: l.spawn.z, heading: 0,
+      slow: 0, slowT: 0, alive: true, air: def.air, reward: def.reward * this.level.def.rewardScale * (1 + 0.03 * wave), flash: 0, hpMult,
+    };
+    this.enemies.push(en);
+    return en;
   }
 
   private endEnemy(e: Enemy) {
@@ -298,6 +300,14 @@ export class Sim {
       this.kills++;
       if (tower) tower.kills++;
       this.endEnemy(e);
+      if (e.def.spawnOnDeath) {
+        const sp = e.def.spawnOnDeath;
+        for (let i = 0; i < sp.n; i++) {
+          this.waveLeft[e.wave]++;
+          const child = this.spawn(sp.type, e.lane, e.wave, e.hpMult * 0.7, Math.max(0, e.dist - (i - 1) * 3));
+          child.x = e.x; child.z = e.z; child.heading = e.heading;
+        }
+      }
       this.emit({ k: 'death', x: e.x, z: e.z, type: e.type, reward: bounty, air: e.air });
     }
   }

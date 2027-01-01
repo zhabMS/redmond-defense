@@ -15,7 +15,7 @@ export function waveHpMult(level: LevelDef, w: number): number {
   return level.endless ? base * Math.pow(1.06, Math.max(0, w - 12)) : base;
 }
 
-const UNLOCK: Record<EnemyType, number> = { bot: 0, scooter: 1, drone: 2, tank: 4, boss: 99 };
+const UNLOCK: Record<EnemyType, number> = { bot: 0, scooter: 1, drone: 2, tank: 4, carrier: 6, boss: 99 };
 
 /** Deterministic wave generator: budget-based composition with themed waves and bosses every 10th wave (and the final wave). */
 export function generateWave(level: LevelDef, w: number, laneCount: number): WaveDef {
@@ -56,7 +56,7 @@ export function generateWave(level: LevelDef, w: number, laneCount: number): Wav
   for (let i = 0; i < feat.length; i++) {
     const type = feat[i];
     const n = Math.max(1, Math.round((spend * shares[i] / sum) / ENEMIES[type].threat));
-    const g = type === 'tank' ? gap * 2.2 : type === 'scooter' ? gap * 0.6 : type === 'drone' ? gap * 1.1 : gap;
+    const g = type === 'tank' || type === 'carrier' ? gap * 2.2 : type === 'scooter' ? gap * 0.6 : type === 'drone' ? gap * 1.1 : gap;
     t = add(type, n, g, i === 0 ? 0 : t * 0.35 + 1);
   }
   if (boss) {

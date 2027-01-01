@@ -58,7 +58,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 #panel .boost { font-size: 12.5px; background: #fef3c7; color: #92400e; border-radius: 8px; padding: 3px 8px; margin: 3px 4px 0 0; display: inline-block; }
 #panel .boost.off { background: #eef2f7; color: #475569; }
 #panel .hint { color: var(--muted); font-size: 13px; }
-#panel .x { position: absolute; }
+#panel { position: relative; }
+#panel .x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%; background: #eef2f7; font-size: 14px; color: var(--muted); }
+#panel h3 { padding-right: 34px; }
 #shop { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding: 2px 2px 4px; scrollbar-width: none; }
 #shop::-webkit-scrollbar { display: none; }
 .card { flex: 0 0 auto; width: 84px; background: var(--card); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 2px solid var(--line); border-radius: 14px; padding: 6px 4px 5px; text-align: center; box-shadow: 0 2px 10px rgba(20,32,50,0.15); position: relative; }
@@ -136,7 +138,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 @media (max-height: 520px) and (orientation: landscape) {
   #bottom { right: 270px; }
   #side { position: fixed; right: calc(var(--safe-r) + 8px); bottom: calc(var(--safe-b) + 8px); }
-  #panel { max-width: 340px; min-width: 0; width: auto; }
+  #panel { max-width: 360px; min-width: 0; width: auto; padding: 6px 10px; }
+  #panel .row { margin-top: 4px; } #panel .row button { height: 32px; } #panel .grid { margin: 2px 0; } #panel .sub { margin-bottom: 2px; }
   #panel.idle { display: none; }
   .card { width: 70px; padding: 3px; } .card .ic { font-size: 20px; }
   #wave-preview { display: none; }

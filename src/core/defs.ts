@@ -1,7 +1,7 @@
 import type { FacilityKind } from './types';
 
 export type TowerType = 'pulse' | 'mortar' | 'arc' | 'rail' | 'frost' | 'flak';
-export type EnemyType = 'bot' | 'scooter' | 'tank' | 'drone' | 'boss';
+export type EnemyType = 'bot' | 'scooter' | 'tank' | 'drone' | 'carrier' | 'boss';
 export type TargetMode = 'first' | 'last' | 'strong' | 'close';
 
 export interface TowerDef {
@@ -64,13 +64,14 @@ export function upgradeCost(def: TowerDef, toLevel: number): number {
 }
 
 export interface EnemyDef {
-  id: EnemyType; name: string; icon: string; hp: number; speed: number; armor: number; reward: number; leak: number; air: boolean; threat: number; size: number; slowResist: number; desc: string;
+  id: EnemyType; name: string; icon: string; hp: number; speed: number; armor: number; reward: number; leak: number; air: boolean; threat: number; size: number; slowResist: number; desc: string; spawnOnDeath?: { type: EnemyType; n: number };
 }
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
   bot: { id: 'bot', name: 'Delivery Bot', icon: '🤖', hp: 40, speed: 11, armor: 0, reward: 8, leak: 1, air: false, threat: 10, size: 1, slowResist: 0, desc: 'Basic rogue delivery bot.' },
   scooter: { id: 'scooter', name: 'Scooter Bot', icon: '🛴', hp: 26, speed: 19, armor: 0, reward: 7, leak: 1, air: false, threat: 9, size: 0.9, slowResist: 0, desc: 'Fast and fragile.' },
   tank: { id: 'tank', name: 'Armored Hauler', icon: '🚛', hp: 200, speed: 6.5, armor: 5, reward: 16, leak: 2, air: false, threat: 42, size: 1.5, slowResist: 0.2, desc: 'Slow, heavy armor. Weak shots barely scratch it.' },
   drone: { id: 'drone', name: 'Drone', icon: '🛸', hp: 58, speed: 13, armor: 0, reward: 9, leak: 1, air: true, threat: 22, size: 1, slowResist: 0, desc: 'Flies straight to the base over rooftops. Needs anti-air.' },
+  carrier: { id: 'carrier', name: 'Parcel Carrier', icon: '📦', hp: 150, speed: 8, armor: 2, reward: 12, leak: 1, air: false, threat: 48, size: 1.3, slowResist: 0.1, desc: 'Bursts open when destroyed and releases 3 bots.', spawnOnDeath: { type: 'bot', n: 3 } },
   boss: { id: 'boss', name: 'Mega Mainframe', icon: '👾', hp: 1100, speed: 5.2, armor: 8, reward: 140, leak: 8, air: false, threat: 420, size: 3, slowResist: 0.5, desc: 'Boss. Huge, armored and resistant to slows.' },
 };
 

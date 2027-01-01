@@ -61,6 +61,18 @@ export function enemyGeometry(t: EnemyType): THREE.BufferGeometry {
         part(box(0.7, 0.5, 0.5), '#ef4444', { pos: [1.7, 5.0, 0.0] }),
         part(box(0.7, 0.5, 0.5), '#ef4444', { pos: [-1.7, 5.0, 0.0] }),
       ]);
+    case 'carrier':
+      return merge([
+        part(box(3.8, 3.6, 7.6), '#0ea5e9', { pos: [0, 2.8, -0.6] }),
+        part(box(3.6, 2.6, 2.4), '#0369a1', { pos: [0, 2.3, 3.6] }),
+        part(box(3.0, 1.0, 0.3), '#bae6fd', { pos: [0, 3.0, 4.85] }),
+        part(box(3.9, 0.6, 7.7), '#1e293b', { pos: [0, 0.95, -0.6] }),
+        part(box(3.4, 0.5, 6.2), '#fbbf24', { pos: [0, 4.85, -0.6] }),
+        part(cyl(0.9, 0.9, 0.5, 8), '#111827', { pos: [1.9, 0.9, 3.2], rot: [0, 0, Math.PI / 2] }),
+        part(cyl(0.9, 0.9, 0.5, 8), '#111827', { pos: [-1.9, 0.9, 3.2], rot: [0, 0, Math.PI / 2] }),
+        part(cyl(0.9, 0.9, 0.5, 8), '#111827', { pos: [1.9, 0.9, -2.6], rot: [0, 0, Math.PI / 2] }),
+        part(cyl(0.9, 0.9, 0.5, 8), '#111827', { pos: [-1.9, 0.9, -2.6], rot: [0, 0, Math.PI / 2] }),
+      ]);
     case 'drone':
       return merge([
         part(sph(1.5, 12, 8), '#22d3ee', { pos: [0, 0, 0], scale: [1, 0.55, 1.2] }),
@@ -90,7 +102,7 @@ export function enemyGeometry(t: EnemyType): THREE.BufferGeometry {
   }
 }
 
-export const ENEMY_HEIGHT: Record<EnemyType, number> = { bot: 5, scooter: 4.6, tank: 7.4, drone: 2.6, boss: 14 };
+export const ENEMY_HEIGHT: Record<EnemyType, number> = { bot: 5, scooter: 4.6, tank: 7.4, drone: 2.6, carrier: 6, boss: 14 };
 
 /** Tower: a static base group and a rotating head group (forward = +z). */
 export function towerModel(type: TowerType, color: number): { root: THREE.Group; head: THREE.Group; barrel: THREE.Object3D | null } {
