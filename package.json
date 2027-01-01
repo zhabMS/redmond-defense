@@ -1,0 +1,29 @@
+{
+  "name": "redmond-defense",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "3D tower defense on the real OpenStreetMap of Redmond, WA",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "fetch-osm": "node scripts/fetch-osm.mjs && node scripts/bake-osm.mjs",
+    "bake": "node scripts/bake-osm.mjs",
+    "balance": "tsx scripts/balance.ts",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/three": "0.170.0",
+    "playwright-core": "1.49.1",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "vite": "6.0.7",
+    "vitest": "2.1.8"
+  }
+}
