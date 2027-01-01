@@ -12,7 +12,8 @@
     "fetch-osm": "node scripts/fetch-osm.mjs && node scripts/bake-osm.mjs",
     "bake": "node scripts/bake-osm.mjs",
     "balance": "tsx scripts/balance.ts",
-    "e2e": "node scripts/e2e.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "three": "0.170.0"

@@ -115,6 +115,7 @@ function renderLevels() {
 }
 
 function setupUi() {
+  $('build').textContent = 'build ' + __BUILD__;
   $('btn-menu').onclick = () => showMenu(true);
   $('btn-resume').onclick = () => { showMenu(false); S.paused = false; syncSpeed(); };
   $('btn-help').onclick = () => $('help').classList.remove('hidden');
