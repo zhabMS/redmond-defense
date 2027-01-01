@@ -413,7 +413,7 @@ function renderPanel() {
   on('b-act', () => {
     const f = sim.facilities.find((q) => q.id === S.selFac)!; const r = sim.activate(f.id);
     if (!r.ok) { toast(r.reason ?? 'Cannot activate', 'bad'); sfx.play('error'); return; }
-    sfx.play('facility'); toast(`${FACILITIES[f.kind].icon} ${f.name}: ${FACILITIES[f.kind].title} active!`, 'good');
+    sfx.play('facility'); toast(`${FACILITIES[f.kind].icon} ${f.name} is open for business! ${FACILITIES[f.kind].blurb}`, 'good'); popup(f.x, 34, f.z, `${f.name} — ${FACILITIES[f.kind].title}`, 'heal');
     if (S.tut < 4) S.tut = 4;
     renderShop(); panelKey = ''; renderPanel();
   });
@@ -468,6 +468,7 @@ let lastLives = 20;
 const LABEL_KINDS_FAR = new Set(['hospital', 'fire', 'police', 'library', 'market', 'clinic']);
 function updateLabels() {
   const sim = S.sim; if (!sim) return;
+  updateLandmarks();
   const dist = view.camera.position.distanceTo(view.controls.target);
   for (const f of sim.facilities) {
     let show = false;
@@ -482,6 +483,22 @@ function updateLabels() {
     if (!el) { el = document.createElement('div'); el.className = 'lbl'; el.textContent = f.name.length > 26 ? f.name.slice(0, 25) + '…' : f.name; $('labels').appendChild(el); labelEls.set(f.id, el); }
     el.style.display = ''; el.classList.toggle('on', f.active);
     el.style.left = p.x + 'px'; el.style.top = (p.y + Math.max(10, Math.min(34, 5200 / p.dist * 1.2))) + 'px';
+  }
+}
+
+const LM_ICON: Record<string, string> = { hall: '🏛️', park: '🌳', river: '🌊', trail: '🚲', transit: '🚌', hist: '🏰' };
+const lmEls: HTMLDivElement[] = [];
+function updateLandmarks() {
+  const lms = map.landmarks ?? [];
+  const dist = view.camera.position.distanceTo(view.controls.target);
+  const on = !S.inMenu && dist < 1700;
+  for (let i = 0; i < lms.length; i++) {
+    let el = lmEls[i];
+    const l = lms[i];
+    const p = on ? view.project(l.x, 6, l.z) : null;
+    if (!p || !p.visible) { if (el) el.style.display = 'none'; continue; }
+    if (!el) { el = document.createElement('div'); el.className = 'lbl lm'; el.textContent = `${LM_ICON[l.t] ?? '📍'} ${l.n}`; $('labels').appendChild(el); lmEls[i] = el; }
+    el.style.display = ''; el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
   }
 }
 

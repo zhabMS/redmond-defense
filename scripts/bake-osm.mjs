@@ -120,7 +120,25 @@ for (const f of facilities.sort((a, b) => (a.id[0] === 'n' ? -1 : 1) - (b.id[0] 
   if (seen.some((g) => g.k === f.k && g.n === f.n && Math.hypot(g.x - f.x, g.z - f.z) < 60)) continue;
   seen.push(f); fac2.push(f);
 }
-const map = { v: 1, source: 'OpenStreetMap contributors (ODbL)', origin: { lat: lat0, lon: lon0 }, bounds, roads, buildings, areas, waterways, rails, facilities: fac2 };
+// named landmarks for on-map labels: [OSM name, label kind]; position = mean of in-bounds geometry (areas) or the middle of the in-bounds part (lines)
+const LANDMARKS = { 'Redmond City Hall': 'hall', 'Marymoor Park': 'park', 'Downtown Park': 'park', 'Sammamish River': 'river', 'Sammamish River Trail': 'trail', 'Redmond Central Connector Trail': 'trail', 'Redmond Transit Center': 'transit', 'Clise Mansion': 'hist', 'Bear Creek': 'river', 'Heron Rookery Park': 'park', 'Luke McRedmond Landing': 'park' };
+const inB = (x, z) => x >= bounds.minX && x <= bounds.maxX && z >= bounds.minZ && z <= bounds.maxZ;
+const lmBest = new Map();
+for (const e of raw.elements) {
+  const n = e.tags && e.tags.name; const kind = LANDMARKS[n];
+  if (!kind) continue;
+  const geoms = e.type === 'node' ? [[{ lat: e.lat, lon: e.lon }]] : e.type === 'way' && e.geometry ? [e.geometry] : e.type === 'relation' && e.members ? e.members.filter((m) => m.geometry).map((m) => m.geometry) : [];
+  const pts = geoms.flat().map((p) => proj(p.lat, p.lon)).filter(([x, z]) => inB(x, z));
+  if (pts.length === 0) continue;
+  const line = kind === 'river' || kind === 'trail';
+  let x, z;
+  if (line) { [x, z] = pts[Math.floor(pts.length / 2)]; } else { x = pts.reduce((a, p) => a + p[0], 0) / pts.length; z = pts.reduce((a, p) => a + p[1], 0) / pts.length; }
+  const prev = lmBest.get(n);
+  if (!prev || pts.length > prev.c) lmBest.set(n, { n, t: kind, x: r1(x), z: r1(z), c: pts.length });
+}
+const landmarks = [...lmBest.values()].map(({ c, ...l }) => l);
+console.log('landmarks', landmarks);
+const map = { v: 1, source: 'OpenStreetMap contributors (ODbL)', origin: { lat: lat0, lon: lon0 }, bounds, roads, buildings, areas, waterways, rails, facilities: fac2, landmarks };
 mkdirSync('public', { recursive: true });
 const out = JSON.stringify(map);
 writeFileSync('public/map.json', out);

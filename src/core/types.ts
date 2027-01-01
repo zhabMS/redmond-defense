@@ -14,5 +14,6 @@ export interface MapRaw {
   waterways: { p: number[]; w: number }[];
   rails: { p: number[] }[];
   facilities: FacilityRaw[];
+  landmarks?: { n: string; t: string; x: number; z: number }[];
 }
 export interface Vec2 { x: number; z: number }
