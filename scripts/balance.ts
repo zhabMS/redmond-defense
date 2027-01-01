@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { buildWorld, buildLevel } from '../src/core/world';
 import { Sim, SIM_DT } from '../src/core/sim';
-import { Bot } from '../src/core/bot';
+import { Bot, BeginnerBot } from '../src/core/bot';
 import { LEVELS } from '../src/core/levels';
 import type { MapRaw } from '../src/core/types';
 
@@ -22,7 +22,7 @@ for (const def of LEVELS) {
   for (let seed = seed0; seed < seed0 + nSeeds; seed++) {
     const sim = new Sim(world, level);
     sim.recordEvents = false;
-    const bot = new Bot(sim, skill, seed, useFac);
+    const bot = skill < 0 ? new BeginnerBot(sim, seed) : new Bot(sim, skill, seed, useFac);
     const log: string[] = [];
     let lastW = 0;
     while (!sim.over && sim.time < 2400) {

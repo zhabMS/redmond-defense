@@ -25,8 +25,9 @@ export function generateWave(level: LevelDef, w: number, laneCount: number): Wav
   const r = rng(level.seed * 1000 + w * 7919);
   const budget = ramp(level.budgetScale, w) * (48 + 20 * w + 1.9 * w * w);
   const last = !level.endless && w === level.waves - 1;
-  const boss = (w + 1) % 10 === 0 || (last && level.waves >= 10);
-  const pool = (Object.keys(UNLOCK) as EnemyType[]).filter((t) => t !== 'boss' && UNLOCK[t] <= w);
+  const boss = level.gentle ? last : (w + 1) % 10 === 0 || (last && level.waves >= 10);
+  const unlock = level.gentle ? { ...UNLOCK, drone: 3, tank: 6, carrier: 9 } : UNLOCK;
+  const pool = (Object.keys(UNLOCK) as EnemyType[]).filter((t) => t !== 'boss' && unlock[t] <= w);
   // pick 1..3 featured types with weights
   const themes: EnemyType[][] = [];
   const mk = () => {
@@ -38,7 +39,7 @@ export function generateWave(level: LevelDef, w: number, laneCount: number): Wav
   };
   themes.push(mk());
   // make sure newly unlocked types show up early
-  for (const t of pool) if (UNLOCK[t] === w && !themes[0].includes(t)) themes[0].push(t);
+  for (const t of pool) if (unlock[t] === w && !themes[0].includes(t)) themes[0].push(t);
   const feat = themes[0];
   let spend = boss ? budget * 0.55 : budget;
   const entries: SpawnEntry[] = [];

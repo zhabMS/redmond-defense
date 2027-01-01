@@ -138,3 +138,77 @@ export class Bot {
   }
 }
 export { ENEMIES };
+
+/** Best first-tower spot: free ground that covers the most lane length near the base, so newcomers get a strong opening. */
+export function suggestSpot(sim: Sim): { x: number; z: number } | null {
+  const b = sim.level.base;
+  const samples: { x: number; z: number }[] = [];
+  for (const l of sim.level.lanes) for (let d = Math.max(0, l.path.length - 260); d <= l.path.length; d += 8) samples.push(l.path.at(d));
+  let best: { x: number; z: number; s: number } | null = null;
+  for (let x = b.x - 200; x <= b.x + 200; x += 8) for (let z = b.z - 200; z <= b.z + 200; z += 8) {
+    if (!sim.canPlace(x, z).ok) continue;
+    let s = 0;
+    for (const p of samples) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 34 * 34) s++;
+    s -= Math.hypot(x - b.x, z - b.z) * 0.01;
+    if (!best || s > best.s) best = { x, z, s };
+  }
+  return best;
+}
+
+/**
+ * A first-time player: uses the suggested spot, then places 5-7 basic Pulse Turrets loosely around it (within ~70 m),
+ * starts each wave when the previous one is over, upgrades a little late, and never touches facilities or the hydrant.
+ */
+export class BeginnerBot {
+  private rand: () => number;
+  private timer = 0;
+  private lastWave = -99;
+  private maxTowers: number;
+  private anchor: { x: number; z: number } | null;
+  constructor(private sim: Sim, seed = 5) {
+    this.rand = rng(seed * 7919 + 13);
+    this.maxTowers = 5 + Math.floor(this.rand() * 3);
+    this.anchor = suggestSpot(sim);
+  }
+  step(dt: number) {
+    const sim = this.sim;
+    if (sim.over) return;
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    this.timer = 1.5;
+    const nw = sim.nextWave();
+    if (nw && sim.towers.length >= 1 && (sim.enemies.length === 0 ? sim.time - this.lastWave > 10 : sim.time - this.lastWave > 100)) { sim.startWave(); this.lastWave = sim.time; }
+    if (sim.towers.length < this.maxTowers && sim.money >= TOWERS.pulse.cost) {
+      const a = this.anchor ?? sim.level.base;
+      for (let i = 0; i < 40; i++) {
+        const r = 12 + this.rand() * 58, ang = this.rand() * Math.PI * 2;
+        const x = Math.round((a.x + Math.cos(ang) * r) / 4) * 4, z = Math.round((a.z + Math.sin(ang) * r) / 4) * 4;
+        if (sim.canPlace(x, z).ok) { sim.place('pulse', x, z); return; }
+      }
+      return;
+    }
+    // drones slipping through: the defeat hint says to build anti-air, so a reader does
+    if ((sim.leakBy.drone ?? 0) > 0 && sim.towers.filter((t) => t.type === 'flak').length < 2 && sim.money >= TOWERS.flak.cost) {
+      const a = this.anchor ?? sim.level.base;
+      for (let i = 0; i < 40; i++) {
+        const r = 12 + this.rand() * 58, ang = this.rand() * Math.PI * 2;
+        const x = Math.round((a.x + Math.cos(ang) * r) / 4) * 4, z = Math.round((a.z + Math.sin(ang) * r) / 4) * 4;
+        if (sim.canPlace(x, z).ok) { sim.place('flak', x, z); return; }
+      }
+    }
+    // once cash piles up, a curious player tries one of the other towers (up to 3)
+    if (sim.towers.length >= this.maxTowers && sim.towers.length < this.maxTowers + 3 && sim.wavesStarted >= 4 && sim.money > 260) {
+      const type = (['rail', 'arc', 'mortar', 'frost'] as TowerType[])[Math.floor(this.rand() * 4)];
+      const a = this.anchor ?? sim.level.base;
+      for (let i = 0; i < 40 && sim.money >= TOWERS[type].cost; i++) {
+        const r = 12 + this.rand() * 58, ang = this.rand() * Math.PI * 2;
+        const x = Math.round((a.x + Math.cos(ang) * r) / 4) * 4, z = Math.round((a.z + Math.sin(ang) * r) / 4) * 4;
+        if (sim.canPlace(x, z).ok) { sim.place(type, x, z); return; }
+      }
+    }
+    if (sim.towers.length >= this.maxTowers && sim.wavesStarted >= 2) {
+      const up = sim.towers.filter((t) => sim.upgradeCostOf(t) !== null).sort((x, y) => x.level - y.level)[0];
+      if (up && sim.money >= sim.upgradeCostOf(up)!) sim.upgrade(up.id);
+    }
+  }
+}

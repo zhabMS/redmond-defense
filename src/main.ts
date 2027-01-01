@@ -5,7 +5,7 @@ import { buildLevel, buildWorld, relevantFacilities, type World } from './core/w
 import { LEVELS } from './core/levels';
 import { BOOST, ENEMIES, FACILITIES, MAX_TOWER_LEVEL, TOWERS, TOWER_ORDER, towerStats, type TargetMode, type TowerType } from './core/defs';
 import type { MapRaw } from './core/types';
-import { Bot } from './core/bot';
+import { Bot, suggestSpot } from './core/bot';
 import { loadSave, recordResult, writeSave } from './save';
 import { Sfx } from './audio';
 
@@ -179,22 +179,6 @@ function clearBuild() {
   S.shop = null; S.ghost = null; view.setGhost(null); view.setBuildMode(false);
   view.canvas.style.cursor = '';
 }
-/** Best first-tower spot: free ground that covers the most lane length near the base, so newcomers get a strong opening. */
-function suggestSpot(): { x: number; z: number } | null {
-  const sim = S.sim; if (!sim) return null;
-  const b = sim.level.base;
-  const samples: { x: number; z: number }[] = [];
-  for (const l of sim.level.lanes) for (let d = Math.max(0, l.path.length - 260); d <= l.path.length; d += 8) samples.push(l.path.at(d));
-  let best: { x: number; z: number; s: number } | null = null;
-  for (let x = b.x - 200; x <= b.x + 200; x += 8) for (let z = b.z - 200; z <= b.z + 200; z += 8) {
-    if (!sim.canPlace(x, z).ok) continue;
-    let s = 0;
-    for (const p of samples) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 34 * 34) s++;
-    s -= Math.hypot(x - b.x, z - b.z) * 0.01;
-    if (!best || s > best.s) best = { x, z, s };
-  }
-  return best;
-}
 function selectShop(t: TowerType | null) {
   S.selTower = null; S.selFac = null; S.hydrantArm = false;
   S.shop = S.shop === t ? null : t; S.ghost = null;
@@ -202,7 +186,7 @@ function selectShop(t: TowerType | null) {
   view.canvas.style.cursor = S.shop ? 'crosshair' : '';
   if (S.shop) sfx.play('build');
   if (S.shop && S.tut < 2 && S.sim!.towers.length === 0) {
-    const sp = suggestSpot();
+    const sp = suggestSpot(S.sim!);
     if (sp) { S.ghost = sp; S.ghostPending = true; view.setGhost(S.shop, sp.x, sp.z, true, rangeMultAt(sp.x, sp.z)); { const q = view.project(sp.x, 0, sp.z); const r = view.canvas.getBoundingClientRect(); if (q.y < 90 || q.y > r.height - 260 || q.x < 40 || q.x > r.width - 40 || !q.visible) view.flyTo(sp.x, sp.z); } toast('💡 Good spot: it covers both roads near City Hall', ''); }
   }
   renderShop(); renderPanel(); syncSpeed();

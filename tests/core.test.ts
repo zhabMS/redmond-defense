@@ -83,8 +83,14 @@ describe('waves', () => {
   it('introduces enemy types gradually, with bosses on wave 10', () => {
     for (let w = 0; w < 2; w++) expect(generateWave(lv, w, 2).summary.drone ?? 0).toBe(0);
     expect(generateWave(lv, 3, 2).summary.tank ?? 0).toBe(0);
-    expect(generateWave(lv, 9, 2).summary.boss).toBe(1);
+    expect(generateWave(LEVELS[1], 9, 2).summary.boss).toBe(1);
     expect(generateWave(lv, 3, 2).boss).toBe(false);
+  });
+  it('level 1 is gentle: no armor before wave 7, boss only on the final wave', () => {
+    const l1 = LEVELS[0];
+    for (let w = 0; w < 6; w++) expect(generateWave(l1, w, 2).summary.tank ?? 0).toBe(0);
+    expect(generateWave(l1, 9, 2).boss).toBe(false);
+    expect(generateWave(l1, l1.waves - 1, 2).boss).toBe(true);
   });
   it('distributes enemies across lanes', () => {
     const lanes = new Set(generateWave(LEVELS[2], 6, 4).entries.map((e) => e.lane));

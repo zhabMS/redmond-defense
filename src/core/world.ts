@@ -4,6 +4,14 @@ import { GridHash, distSqToSegment, pointInPoly, polyBounds, dist } from './geom
 import { Path, smoothPolyline } from './path';
 import type { LevelDef } from './levels';
 
+/** New path that starts `from` metres along the old one. */
+export function trimStart(p: Path, from: number): Path {
+  const o = p.at(from);
+  const pts = [o.x, o.z];
+  for (let i = 1; i < p.cum.length; i++) if (p.cum[i] > from + 0.01) pts.push(p.pts[i * 2], p.pts[i * 2 + 1]);
+  return new Path(pts);
+}
+
 export interface Lane { id: number; name: string; spawn: Vec2; path: Path; air: Path }
 export interface Level { def: LevelDef; base: Vec2; lanes: Lane[] }
 
@@ -58,9 +66,11 @@ export function buildLevel(map: MapRaw, graph: Graph, def: LevelDef): Level {
     if (!comp.has(sn)) throw new Error(`spawn ${sp.name} is not connected to base`);
     const ids = shortestPath(graph, sn, baseNode);
     if (!ids) throw new Error('no path for ' + sp.name);
-    const pts = smoothPolyline(ids.flatMap((id) => [graph.nodes[id].x, graph.nodes[id].z]), 2);
-    const s = graph.nodes[sn];
-    lanes.push({ id: i, name: sp.name, spawn: { x: s.x, z: s.z }, path: new Path(pts), air: new Path([s.x, s.z, baseN.x, baseN.z]) });
+    let path = new Path(smoothPolyline(ids.flatMap((id) => [graph.nodes[id].x, graph.nodes[id].z]), 2));
+    // beginner levels trim very long routes so the first contact happens within ~30 s
+    if (def.maxLane && path.length > def.maxLane) path = trimStart(path, path.length - def.maxLane);
+    const s = path.at(0);
+    lanes.push({ id: i, name: sp.name, spawn: { x: s.x, z: s.z }, path, air: new Path([s.x, s.z, baseN.x, baseN.z]) });
   });
   return { def, base: { x: baseN.x, z: baseN.z }, lanes };
 }

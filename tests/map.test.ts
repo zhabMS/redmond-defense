@@ -3,7 +3,7 @@ import { realMap } from './helpers';
 import { buildWorld, buildLevel, relevantFacilities } from '../src/core/world';
 import { LEVELS } from '../src/core/levels';
 import { Sim, SIM_DT } from '../src/core/sim';
-import { Bot } from '../src/core/bot';
+import { Bot, BeginnerBot } from '../src/core/bot';
 
 const map = realMap();
 const world = buildWorld(map);
@@ -53,4 +53,14 @@ describe('balance (scripted player)', () => {
     expect(sim.phase).toBe('won');
     expect(sim.lives).toBeGreaterThan(0);
   }, 60000);
+  it('level 1 is comfortably winnable by a beginner (5-7 basic towers near the suggested spot)', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const level = buildLevel(map, world.graph, LEVELS[0]);
+      const sim = new Sim(world, level); sim.recordEvents = false;
+      const bot = new BeginnerBot(sim, seed);
+      while (!sim.over && sim.time < 3000) { bot.step(SIM_DT); sim.update(SIM_DT); }
+      expect(sim.phase).toBe('won');
+      expect(sim.lives).toBeGreaterThanOrEqual(10);
+    }
+  }, 120000);
 });
